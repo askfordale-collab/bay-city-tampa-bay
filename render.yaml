@@ -1,0 +1,22 @@
+# Render Blueprint: a plain static site (no build step).
+# In Render: New > Blueprint, pick this repo. Or New > Static Site with
+#   Build command: echo "no build"   and   Publish directory: .
+services:
+  - type: web
+    name: bay-city-tampa-bay
+    runtime: static
+    buildCommand: echo "No build step - the game is plain files."
+    staticPublishPath: .
+    headers:
+      - path: /music/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /models/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /textures/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /hdri/*
+        name: Cache-Control
+        value: public, max-age=86400
