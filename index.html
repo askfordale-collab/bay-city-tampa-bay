@@ -2148,9 +2148,9 @@ async function loadModelTemplate(slot) {
       const groups = {}; for (const o of wheelNodes) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), k = (c.x >= 0 ? 'L' : 'R') + (c.z >= 0 ? 'F' : 'B'); (groups[k] ||= []).push(o); }
       for (const [k, nodes] of Object.entries(groups)) { const b = new THREE.Box3(); nodes.forEach(o => b.expandByObject(o)); t.wheelPaths.push({ k, c: b.getCenter(new THREE.Vector3()), paths: nodes.map(pathOf) }); }
     }
-    fit.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    fit.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } if (/roof.?sign|taxi.?sign|top.?light/i.test(o.name || '')) t.ownSign = true; });
     ASSETS.tpl[slot] = t; const tri = t.tris < 1000 ? `${t.tris} triangles` : `${Math.round(t.tris / 1000)}k triangles`;
-    ASSETS.status['model:' + slot] = `${tri}${slot === 'palm' ? (t.tris > 6000 ? ` · heavy for ${WORLD.palms ? WORLD.palms.count : 'hundreds of'} palms: aim for under 6k` : '') : ` · ${t.wheelPaths.length} wheels found · ${t.paint.size ? (t.recolor ? 'body recolored' : 'original paint') : 'no body paint found'}`}${t.tris > 150000 ? ' · heavy: aim for under 80k' : ''}`;
+    ASSETS.status['model:' + slot] = `${tri}${slot === 'palm' ? (t.tris > 6000 ? ` · heavy for ${WORLD.palms ? WORLD.palms.count : 'hundreds of'} palms: aim for under 6k` : '') : ` · ${t.wheelPaths.length} wheels found · ${t.paint.size ? (t.recolor ? 'body recolored' : 'original paint') : 'no body paint found'}${t.ownSign ? ' · own roof sign' : ''}`}${t.tris > 150000 ? ' · heavy: aim for under 80k' : ''}`;
     return t;
   } catch (e) { ASSETS.status['model:' + slot] = 'error: ' + (e.message || e); return null; }
 }
@@ -2168,7 +2168,7 @@ function skinVehicle(v) {
     mats.set(mm, r); return r; };
   inst.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
   // procedural parts the model replaces; keep sirens, taxi sign, driver, and our lamps when the model has none
-  const keep = new Set([v.npcDriver].filter(Boolean)), keepMat = new Set([v.sirenR, v.sirenB, v.taxiMat, t.head.size ? null : v.headMat, t.tail.size ? null : v.tailMat, t.head.size ? null : v.sigL, t.head.size ? null : v.sigR].filter(Boolean));
+  const keep = new Set([v.npcDriver].filter(Boolean)), keepMat = new Set([v.sirenR, v.sirenB, t.ownSign ? null : v.taxiMat, t.head.size ? null : v.headMat, t.tail.size ? null : v.tailMat, t.head.size ? null : v.sigL, t.head.size ? null : v.sigR].filter(Boolean));
   const hidden = [];
   for (const c of v.body.children) { const mm = c.material; if (keep.has(c) || (mm && keepMat.has(mm))) continue; hidden.push([c, c.visible]); c.visible = false; }
   // wheels: give each model wheel its own pivot (steer) + spin group, in place of the procedural wheel
