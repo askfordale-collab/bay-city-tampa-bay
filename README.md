@@ -14,7 +14,7 @@ An open-world nightlife life-sim that runs in the browser. Plain static files, n
 
 1. Create a GitHub repo and upload everything in this folder to it (drag the files into GitHub's "Add file → Upload files" page; each file must be under 25 MB there, and all of these are).
 2. In Render: **New → Static Site**, connect the repo, set **Build command** to `echo "no build"` and **Publish directory** to `.`, then **Create Static Site**. (Or **New → Blueprint** and Render reads `render.yaml`.)
-3. Every later change to the repo — a new model, texture or HDRI — redeploys the site automatically.
+3. After a later change to the repo (a new model, texture or HDRI), redeploy the site: on its Render page click **Manual Deploy → Deploy latest commit**, or ask Claude to redeploy it.
 
 Render's free plan includes a limited amount of outbound bandwidth each month. The page itself is about 1 MB; each song is 2.5–6 MB and only downloads when it plays; real assets add their own size.
 

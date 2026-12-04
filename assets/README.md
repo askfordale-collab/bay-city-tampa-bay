@@ -5,7 +5,7 @@ Everything here is optional. Any slot you leave empty keeps the game's built-in 
 ## Two ways to add files
 
 1. **Try them in your browser first.** In the game, press Esc, then **ASSET STUDIO**, and drop files onto the panel. You see the result right away, but the files are saved in that browser only.
-2. **Add them to the game for everyone.** Upload the files into this repo's `models/`, `textures/` or `hdri/` folders, then list them in `assets/manifest.json` (example below). Render redeploys the site on every commit.
+2. **Add them to the game for everyone.** Upload the files into this repo's `models/`, `textures/` or `hdri/` folders, then list them in `assets/manifest.json` (example below). Then redeploy the site from its Render page (Manual Deploy), or ask Claude to.
 
 ## Slots
 
