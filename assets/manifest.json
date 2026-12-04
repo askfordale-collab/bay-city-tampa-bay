@@ -1,10 +1,12 @@
 {
   "models": {},
   "textures": {
-    "pavers": { "albedo": "textures/pavers/herringbone_brick_diff_2k.jpg", "normal": "textures/pavers/herringbone_brick_nor_gl_2k.jpg", "roughness": "textures/pavers/herringbone_brick_rough_2k.jpg", "size": 1.8 },
-    "sand": { "albedo": "textures/sand/coast_sand_03_diff_2k.jpg", "normal": "textures/sand/coast_sand_03_nor_gl_2k.jpg", "roughness": "textures/sand/coast_sand_03_rough_2k.jpg", "size": 3 },
-    "wood": { "albedo": "textures/wood/old_planks_02_diff_2k.jpg", "normal": "textures/wood/old_planks_02_nor_gl_2k.jpg", "roughness": "textures/wood/old_planks_02_rough_2k.jpg", "size": 2 },
-    "facade": { "normal": "textures/facade/painted_plaster_wall_nor_gl_2k.jpg", "roughness": "textures/facade/painted_plaster_wall_rough_2k.jpg", "size": 2 }
+    "sidewalk": {"albedo": "textures/sidewalk/concrete_pavement_diff_2k.jpg", "normal": "textures/sidewalk/concrete_pavement_nor_gl_2k.jpg", "roughness": "textures/sidewalk/concrete_pavement_rough_2k.jpg", "size": 1.8},
+    "pavers": {"albedo": "textures/pavers/herringbone_brick_diff_2k.jpg", "normal": "textures/pavers/herringbone_brick_nor_gl_2k.jpg", "roughness": "textures/pavers/herringbone_brick_rough_2k.jpg", "size": 1.8},
+    "sand": {"albedo": "textures/sand/coast_sand_03_diff_2k.jpg", "normal": "textures/sand/coast_sand_03_nor_gl_2k.jpg", "roughness": "textures/sand/coast_sand_03_rough_2k.jpg", "size": 3},
+    "wood": {"albedo": "textures/wood/old_planks_02_diff_2k.jpg", "normal": "textures/wood/old_planks_02_nor_gl_2k.jpg", "roughness": "textures/wood/old_planks_02_rough_2k.jpg", "size": 2},
+    "brick": {"albedo": "textures/brick/red_bricks_04_diff_2k.jpg", "normal": "textures/brick/red_bricks_04_nor_gl_2k.jpg", "roughness": "textures/brick/red_bricks_04_rough_2k.jpg", "size": 2.5},
+    "facade": {"normal": "textures/facade/painted_plaster_wall_nor_gl_2k.jpg", "roughness": "textures/facade/painted_plaster_wall_rough_2k.jpg", "size": 2}
   },
   "hdri": {
     "golden": "hdri/blouberg_sunrise_2_1k.hdr",
