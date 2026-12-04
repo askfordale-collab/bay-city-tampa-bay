@@ -389,6 +389,7 @@ body.touch #lifeObj{top:auto;bottom:205px;font-size:13px;max-width:80vw}
   <div class="setRow"><span>Graphics quality</span><select id="setQ"><option value="auto">Auto</option><option value="ultra">Ultra (cinematic)</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
   <div class="setRow"><span>Show FPS</span><input type="checkbox" id="setFps"></div>
   <div class="setRow"><span>Florida color grade (humid haze, golden-pink light)</span><input type="checkbox" id="setFL" checked></div>
+  <div class="setRow"><span>Realistic people (online version: scanned 3D people instead of simple figures)</span><input type="checkbox" id="setPP" checked></div>
   <div class="btnRow"><button class="btn alt" id="asOpen">ASSET STUDIO</button><button class="btn" id="resumeBtn">RESUME</button></div>
 </div>
 
@@ -488,7 +489,7 @@ window.__bcLoaded = true;
 /* ------------------------------------------------------------------ 0. CONFIG & UTILS */
 const CFG = { timeScale: 60, startHour: 17.4, mouseSens: 0.0022, invertY: false, volume: 0.8, music: 0.75, quality: 'auto', showFps: false };
 try { const s = JSON.parse(localStorage.getItem('baycity_settings') || 'null'); if (s) Object.assign(CFG, s); } catch (e) { /* storage unavailable */ }
-function saveSettings() { try { localStorage.setItem('baycity_settings', JSON.stringify({ mouseSens: CFG.mouseSens, invertY: CFG.invertY, volume: CFG.volume, music: CFG.music, quality: CFG.quality, showFps: CFG.showFps, weather: CFG.weather || 'auto', noMB: !!CFG.noMB, florida: CFG.florida !== false })); } catch (e) { /* ignore */ } }
+function saveSettings() { try { localStorage.setItem('baycity_settings', JSON.stringify({ mouseSens: CFG.mouseSens, invertY: CFG.invertY, volume: CFG.volume, music: CFG.music, quality: CFG.quality, showFps: CFG.showFps, weather: CFG.weather || 'auto', noMB: !!CFG.noMB, florida: CFG.florida !== false, people: CFG.people !== false })); } catch (e) { /* ignore */ } }
 
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
 const $ = id => document.getElementById(id);
@@ -2229,6 +2230,7 @@ async function assetsSiteScan() {
   const out = {}, rel = u => new URL(u, location.href).href;
   let man = null; try { const r = await fetch(meta.content || 'assets/manifest.json', { cache: 'no-cache' }); if (r.ok) man = await r.json(); } catch (e) { /* none */ }
   if (man) {
+    ASSETS.man = man; ASSETS.rel = rel;
     for (const [slot, v] of Object.entries(man.textures || {})) { for (const p of [...TEX_PARTS, 'normaldx']) if (v[p]) out[`tex:${slot}:${p}`] = { url: rel(v[p]), name: v[p], from: 'site' }; if (v.size && !(ASSETS.cfg.tex[slot] && ASSETS.cfg.tex[slot].size)) (ASSETS.cfg.tex[slot] ||= {}).size = v.size; }
     for (const [slot, v] of Object.entries(man.models || {})) { const f = typeof v === 'string' ? v : v.file; if (!f) continue; out['model:' + slot] = { url: rel(f), name: f, from: 'site' }; if (v.turn !== undefined && !(ASSETS.cfg.model[slot] && ASSETS.cfg.model[slot].turn !== undefined)) (ASSETS.cfg.model[slot] ||= {}).turn = v.turn; if (v.recolor === false) (ASSETS.cfg.model[slot] ||= {}).recolor = false; }
     for (const [slot, v] of Object.entries(man.hdri || {})) { const f = typeof v === 'string' ? v : v.file; if (f) out['hdri:' + slot] = { url: rel(f), name: f, from: 'site' }; if (v.strength) ASSETS.cfg.hdri.strength ??= v.strength; }
@@ -2240,6 +2242,7 @@ async function assetsInit() {
   let site = {}, local = {}; try { site = await assetsSiteScan(); } catch (e) { /* offline */ } try { local = await AIDB.all(); } catch (e) { /* no IndexedDB */ }
   for (const [k, v] of Object.entries(local)) local[k] = { blob: v.blob, name: v.name, from: 'local' };
   ASSETS.site = site; ASSETS.src = { ...site, ...local };
+  if (ASSETS.man && ASSETS.man.people) peopleLoad(ASSETS.man.people, ASSETS.rel).catch(e => console.warn('[people]', e));
   const keys = Object.keys(ASSETS.src); if (!keys.length) return;
   const slots = k => [...new Set(keys.filter(x => x.startsWith(k)).map(x => x.split(':')[1]))];
   for (const s of slots('tex:')) if (TEX_SLOTS[s]) applyTexSlot(s);
@@ -4857,6 +4860,7 @@ function animateHumanoid(h, dt, onStep) {
   b.armR.rotation.set(cur.armRX, cur.armRY, cur.armRZ); b.foreR.rotation.set(cur.foreRX, cur.foreRY, 0); b.handR.rotation.set(cur.handRX, 0, cur.handRZ);
   b.thighL.rotation.set(cur.thighLX, 0, cur.thighLZ); b.shinL.rotation.set(cur.shinLX, 0, 0); b.footL.rotation.set(cur.footLX, 0, 0);
   b.thighR.rotation.set(cur.thighRX, 0, cur.thighRZ); b.shinR.rotation.set(cur.shinRX, 0, 0); b.footR.rotation.set(cur.footRX, 0, 0);
+  if (h.real) peopleDrive(h);
 }
 
 /* =====================================================================================
@@ -4898,7 +4902,8 @@ function buildPlayerRig() {
   P.mic.position.set(0, -0.07, 0.03); P.mic.rotation.set(-0.2, 0, 0);
   hand.add(P.camera); hand.add(P.phone); hand.add(P.mic);
   refreshHeldProps();
-  for (const o of [P.camera, P.phone, P.mic]) o.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  for (const o of [P.camera, P.phone, P.mic]) { o.traverse(m => { if (m.isMesh) m.castShadow = true; }); o.userData.procLocal = null; }
+  peopleJay();
 }
 function refreshHeldProps() {
   const P = player.props, g = player.gear; if (!P.camera) return;
@@ -5039,7 +5044,7 @@ function spawnNPC(type, x, z, behavior) {
   if (behavior.yaw !== undefined && behavior.type !== 'pose') n.yaw = behavior.yaw;
   if (behavior.y !== undefined) n.pos.y = behavior.y;
   if (behavior.club && behavior.club.rect) n.inside = behavior.club;
-  NPCS.push(n); return n;
+  NPCS.push(n); if (PEOPLE.ready) peopleAssign(n); return n;
 }
 function blockRing(xa, xb, za, zb, off = 9.2) { return [[xa + off, za + off], [xb - off, za + off], [xb - off, zb - off], [xa + off, zb - off]]; }
 function spawnAllNPCs() {
@@ -5173,6 +5178,225 @@ function talkToNPC(n) {
   if (player.gear !== 3 && lifeTalk(n)) return;
   const lines = LINES[n.type] || LINES.tourist; speakNPC(n, mpick(lines));
   if (player.gear === 3) { G.fame += 1; AUDIO.cheer(0.4); }
+}
+
+/* =====================================================================================
+   8b. REALISTIC PEOPLE — Microsoft Rocketbox avatars (MIT), driven by the procedural rig.
+   The procedural humanoid keeps doing all the animation (walk, sit, drive, dance, DJ...);
+   it is hidden and each frame its bone rotations are retargeted onto the realistic skeleton,
+   which rides inside it (so parenting, seats, vehicles and visibility all keep working).
+   ===================================================================================== */
+const PEOPLE = { jay: null, cast: [], ready: false, loading: false, hide: null };
+const RB_SRC = { pelvis: 'hips', spine: 'spine', spine2: 'chest', neck: 'neck', head: 'head',
+  lupperarm: 'armL', lforearm: 'foreL', lhand: 'handL', rupperarm: 'armR', rforearm: 'foreR', rhand: 'handR',
+  lthigh: 'thighL', lcalf: 'shinL', lfoot: 'footL', rthigh: 'thighR', rcalf: 'shinR', rfoot: 'footR' };
+const RB_LIMB_CHILD = { lupperarm: 'lforearm', lforearm: 'lhand', rupperarm: 'rforearm', rforearm: 'rhand', lthigh: 'lcalf', lcalf: 'lfoot', rthigh: 'rcalf', rcalf: 'rfoot' };
+const RB_SRC_ORDER = [['hips', null], ['spine', 'hips'], ['chest', 'spine'], ['neck', 'chest'], ['head', 'neck'], ['armL', 'chest'], ['foreL', 'armL'], ['handL', 'foreL'],
+  ['armR', 'chest'], ['foreR', 'armR'], ['handR', 'foreR'], ['thighL', 'hips'], ['shinL', 'thighL'], ['footL', 'shinL'], ['thighR', 'hips'], ['shinR', 'thighR'], ['footR', 'shinR']];
+const PROC_HIPS_Y = 0.98;
+const _pq = new THREE.Quaternion(), _pq2 = new THREE.Quaternion(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3();
+const rbKey = n => (n || '').replace(/^bip01/i, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+/** Measure a loaded avatar once: joint order, rest pose, alignment of its A-pose to the procedural rest pose. */
+function peoplePrepare(gltf, file) {
+  const scene = gltf.scene || gltf.scenes[0]; const skinned = []; let rbExtras = null;
+  scene.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); if (o.userData && o.userData.rb) rbExtras = o.userData.rb; });
+  if (!skinned.length) throw new Error('no skinned mesh in ' + file);
+  const bones = skinned[0].skeleton.bones, n = bones.length, idx = {};
+  bones.forEach((b, i) => { idx[rbKey(b.name)] = i; });
+  for (const k of Object.keys(RB_SRC)) if (idx[k] === undefined) throw new Error(`${file}: no ${k} bone`);
+  const par = bones.map(b => bones.indexOf(b.parent));
+  const order = [], seen = new Set(), visit = i => { if (seen.has(i)) return; if (par[i] >= 0) visit(par[i]); seen.add(i); order.push(i); };
+  for (let i = 0; i < n; i++) visit(i);
+  // rest pose in model space (the avatar root has no transform)
+  const rq = bones.map(() => new THREE.Quaternion()), rp = bones.map(() => new THREE.Vector3());
+  for (const i of order) { const b = bones[i], p = par[i];
+    if (p < 0) { rq[i].copy(b.quaternion); rp[i].copy(b.position); }
+    else { rq[i].multiplyQuaternions(rq[p], b.quaternion); rp[i].copy(b.position).applyQuaternion(rq[p]).add(rp[p]); } }
+  // alignment: rotate each limb's rest direction onto the procedural rig's (all limbs hang straight down at rest)
+  const A = bones.map(() => new THREE.Quaternion()), down = new THREE.Vector3(0, -1, 0);
+  for (const i of order) {
+    const k = rbKey(bones[i].name), p = par[i];
+    if (p < 0 || /^(pelvis|spine\d?|neck|head)$/.test(k)) A[i].identity();   // torso: both rigs stand upright
+    else A[i].copy(A[p]);                                                   // hands follow forearms, feet follow calves, arms follow clavicles
+    if (RB_LIMB_CHILD[k]) {                                                 // limbs: swing the A-pose limb to hang straight down
+      const c = idx[RB_LIMB_CHILD[k]]; const dir = _pv.copy(rp[c]).sub(rp[i]).normalize().applyQuaternion(A[i]);
+      A[i].premultiply(_pq.setFromUnitVectors(dir, down));
+    }
+  }
+  const B = bones.map((b, i) => new THREE.Quaternion().multiplyQuaternions(A[i], rq[i]));
+  const srcOf = bones.map(b => RB_SRC[rbKey(b.name)] || null);
+  const pelvis = idx.pelvis, headIdx = idx.head;
+  const t = { file, scene, skinned, bones, n, idx, par, order, rq, rp, B, srcOf, pelvis, headIdx, chestIdx: idx.spine2, handR: idx.rhand,
+    ky: rp[pelvis].y / PROC_HIPS_Y, height: 0, rb: rbExtras || {} };
+  let top = 0; const pos = skinned[0].geometry.attributes.position; for (let i = 0; i < pos.count; i += 7) top = Math.max(top, pos.getY ? pos.getY(i) : pos.array[i * 3 + 1]);
+  t.height = top;
+  return t;
+}
+
+/** Clone an avatar: new bones + skinned meshes sharing geometry, materials and bone inverses. */
+function peopleClone(t) {
+  const map = new Map();
+  const cloneNode = o => {
+    const c = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, o.material) : o.isBone ? new THREE.Bone() : o.isMesh ? new THREE.Mesh(o.geometry, o.material) : new THREE.Group();
+    c.name = o.name; c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); map.set(o, c);
+    for (const ch of o.children) c.add(cloneNode(ch)); return c;
+  };
+  const root = cloneNode(t.scene), bones = t.bones.map(b => map.get(b)), meshes = [];
+  const skel = new THREE.Skeleton(bones, t.skinned[0].skeleton.boneInverses);
+  for (const m of t.skinned) { const c = map.get(m); c.bind(skel, m.bindMatrix); c.castShadow = true; c.receiveShadow = true;
+    c.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5); c.frustumCulled = true; meshes.push(c); }
+  return { root, bones, meshes };
+}
+
+/** Retarget: realistic bone world rotation = procedural bone world rotation · alignment · realistic rest. */
+function peopleDrive(h) {
+  const R = h.real; if (!R) return; const t = R.t, b = h.bones, S = R.sq, W = R.w;
+  for (const [k, p] of RB_SRC_ORDER) { if (p) S[k].multiplyQuaternions(S[p], b[k].quaternion); else S[k].copy(b[k].quaternion); }
+  for (const i of t.order) {
+    const bone = R.bones[i], p = t.par[i], s = t.srcOf[i];
+    if (s) { W[i].multiplyQuaternions(S[s], t.B[i]); if (p >= 0) bone.quaternion.copy(_pq.copy(W[p]).invert()).multiply(W[i]); else bone.quaternion.copy(W[i]); }
+    else if (p >= 0) W[i].multiplyQuaternions(W[p], bone.quaternion); else W[i].copy(bone.quaternion);
+  }
+  const hp = b.hips.position; R.bones[t.pelvis].position.set(hp.x, hp.y * t.ky, hp.z);
+  R.bones[t.headIdx].scale.copy(b.head.scale);                         // first-person hides the head
+  let cs = h.mesh.castShadow; if (cs && !R.jay && camera) { const p = h.mesh.position, c = camera.position; cs = (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < 2025; }   // shadows within ~45 m
+  for (const m of R.meshes) m.castShadow = cs;
+}
+
+function peopleHideMat() { return PEOPLE.hide ||= new THREE.MeshBasicMaterial({ visible: false }); }
+function peopleAttach(h, t, opts = {}) {
+  peopleDetach(h); if (!t) return;
+  const inst = peopleClone(t);
+  h.real = { t, ...inst, sq: Object.fromEntries(RB_SRC_ORDER.map(([k]) => [k, new THREE.Quaternion()])), w: t.bones.map(() => new THREE.Quaternion()), acc: [], mat: h.mesh.material, jay: !!opts.jay };
+  h.mesh.add(inst.root); h.mesh.material = [peopleHideMat(), peopleHideMat()];
+  if (opts.jay) peopleJayGear(h);
+  peopleDrive(h);
+}
+function peopleDetach(h) {
+  const R = h && h.real; if (!R) return;
+  if (R.jay) peopleJayProps(h, false);
+  R.root.removeFromParent(); h.mesh.material = R.mat; h.real = null;
+}
+
+/* ---------- Jay: cap / bucket hat, shades and chain on the realistic head; held gear in the realistic hand ---------- */
+function peopleAccMat(c, metal) { return new THREE.MeshStandardMaterial({ color: c, roughness: metal ? 0.3 : 0.75, metalness: metal ? 1 : 0 }); }
+function peopleAttachRest(R, boneIdx, obj) { // obj is placed in the avatar's rest (model) space: convert to bone-local and attach
+  const t = R.t, qi = _pq.copy(t.rq[boneIdx]).invert();
+  obj.position.sub(t.rp[boneIdx]).applyQuaternion(qi); obj.quaternion.premultiply(qi);
+  R.bones[boneIdx].add(obj); R.acc.push(obj); obj.traverse(m => { if (m.isMesh) m.castShadow = true; });
+}
+/** Face / neck / chest landmarks measured from the avatar's own mesh (rest pose, model space), cached per avatar. */
+function peopleLandmarks(t) {
+  if (t.lm) return t.lm;
+  const rb = t.rb, eyes = rb.eyes || [0, t.height - 0.17, 0.09], np = t.rp[t.idx.neck];
+  const prim = re => t.skinned.find(m => re.test((m.material && m.material.name) || '')) || t.skinned[0];
+  const each = (m, fn) => { const P = m.geometry.attributes.position.array, ix = m.geometry.index ? m.geometry.index.array : null, seen = new Uint8Array(P.length / 3);
+    const go = i => { if (seen[i]) return; seen[i] = 1; fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); };
+    if (ix) for (let k = 0; k < ix.length; k++) go(ix[k]); else for (let i = 0; i < P.length / 3; i++) go(i); };
+  let faceZ = eyes[2] + 0.012, faceHalfW = 0.072, chestZ = np.z + 0.09, neckHalfW = 0.06;
+  each(prim(/head/), (x, y, z) => {
+    if (Math.abs(y - eyes[1]) < 0.012) { if (Math.abs(Math.abs(x - eyes[0]) - 0.033) < 0.012) faceZ = Math.max(faceZ, z); if (z > eyes[2] - 0.07 && z < eyes[2] + 0.03) faceHalfW = Math.max(faceHalfW, Math.abs(x - eyes[0])); } });
+  const chestY = np.y - 0.1, top = (rb.headMax || [0, t.height, 0])[1], rim = Math.max(eyes[1] + 0.062, top - 0.09), up = [];
+  for (const m of t.skinned) each(m, (x, y, z) => {
+    if (Math.abs(x) < 0.08 && Math.abs(y - chestY) < 0.02 && z > np.z) chestZ = Math.max(chestZ, z);
+    if (Math.abs(y - (np.y + 0.03)) < 0.012 && Math.abs(z - np.z) < 0.06) neckHalfW = Math.max(neckHalfW, Math.abs(x));
+    if (y > rim - 0.004 && y > np.y + 0.1) up.push(x, y, z); });
+  // hat: the smallest crown ellipsoid (rim at the forehead, or perched on big hair) that contains the head and hair above the rim
+  let x0 = 1, x1 = -1, z0 = 1, z1 = -1; for (let i = 0; i < up.length; i += 3) { x0 = Math.min(x0, up[i]); x1 = Math.max(x1, up[i]); z0 = Math.min(z0, up[i + 2]); z1 = Math.max(z1, up[i + 2]); }
+  const hat = { rim, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, rx: (x1 - x0) / 2 + 0.006, rz: (z1 - z0) / 2 + 0.006, H: top - rim + 0.012 };
+  let k = 1; for (let i = 0; i < up.length; i += 3) k = Math.max(k, Math.hypot((up[i] - hat.cx) / hat.rx, Math.max(0, up[i + 1] - rim) / hat.H, (up[i + 2] - hat.cz) / hat.rz));
+  hat.rx *= k; hat.rz *= k; hat.H *= k;
+  return t.lm = { eyes, faceZ, faceHalfW: Math.min(faceHalfW, 0.085), chestY, chestZ, neckHalfW: Math.min(neckHalfW, 0.085), neck: np, hat };
+}
+function peopleJayGear(h) {
+  const R = h.real, t = R.t, L = h.look, rb = t.rb, lm = peopleLandmarks(t);
+  const eyes = lm.eyes, { rim, cx, cz, rx, rz } = lm.hat, crownH = lm.hat.H;
+  const hat = L.hat;
+  if (hat) {
+    const m = peopleAccMat(hat.color || '#c4161c'), g = new THREE.Group();
+    if (hat.type === 'bucket') {
+      const crown = new THREE.Mesh(HG.dome, m); crown.scale.set(rx, crownH, rz); g.add(crown);
+      const brim = new THREE.Mesh(HG.skirt, m); brim.scale.set(rx + 0.055, 0.045, rz + 0.055); brim.position.y = -0.016; g.add(brim);
+    } else {
+      const crown = new THREE.Mesh(HG.dome, m); crown.scale.set(rx, crownH, rz); g.add(crown);
+      const brim = new THREE.Mesh(HG.disc, m); brim.scale.set(Math.min(rx * 0.78, 0.095), 0.009, 0.072); brim.position.set(0, 0.004, rz * 0.9); brim.rotation.x = -0.13; g.add(brim);
+      const btn = new THREE.Mesh(HG.sphereLo, m); btn.scale.setScalar(0.01); btn.position.y = crownH; g.add(btn);
+      if (!hat.backwards) { const logo = new THREE.Mesh(HG.box, peopleAccMat('#d4a017', true)); logo.scale.set(0.04, 0.024, 0.006); logo.position.set(0, crownH * 0.45, rz * 0.93); logo.rotation.x = -0.55; g.add(logo); }
+      else g.rotation.y = Math.PI;
+    }
+    g.position.set(cx, rim, cz); peopleAttachRest(R, t.headIdx, g);
+  }
+  if (L.shades) {   // two dark lenses, bridge and temples, just in front of the eyes
+    const frame = peopleAccMat('#0b0b0b'), lensM = new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.08, metalness: 0.6 }), g = new THREE.Group(), lz = lm.faceZ + 0.011;
+    for (const s of [-1, 1]) {
+      const lens = new THREE.Mesh(HG.sphereLo, lensM); lens.scale.set(0.027, 0.02, 0.006); lens.position.set(s * 0.033, 0, 0); g.add(lens);
+      const arm = new THREE.Mesh(HG.box, frame); arm.scale.set(0.004, 0.006, 0.1); arm.position.set(s * (lm.faceHalfW + 0.004), 0.006, -0.05); g.add(arm);
+      const hinge = new THREE.Mesh(HG.box, frame); hinge.scale.set(Math.max(0.004, lm.faceHalfW + 0.004 - 0.058), 0.006, 0.006); hinge.position.set(s * (0.058 + (lm.faceHalfW + 0.004 - 0.058) / 2), 0.006, 0); g.add(hinge);
+    }
+    const bridge = new THREE.Mesh(HG.box, frame); bridge.scale.set(0.014, 0.004, 0.004); bridge.position.set(0, 0.008, 0.001); g.add(bridge);
+    g.position.set(eyes[0], eyes[1] + 0.002, lz); peopleAttachRest(R, t.headIdx, g);
+  }
+  if (L.chain) {    // a ring around the neck base whose front drapes down onto the chest, with a medallion
+    const m = peopleAccMat('#e6b422', true), g = new THREE.Group(), np = lm.neck;
+    const by = np.y + 0.02, bz = np.z - 0.07, fy = lm.chestY + 0.01, fz = lm.chestZ + 0.006;    // rests on the back of the neck, hangs to the chest
+    const cy = (by + fy) / 2, cz0 = (bz + fz) / 2, dy = by - fy, dz = fz - bz, sy = Math.hypot(dy, dz) / 2, tilt = Math.atan2(dy, dz);
+    const ring = new THREE.Mesh(HG.torus, m); ring.scale.set(lm.neckHalfW + 0.026, sy, 0.09); ring.rotation.x = Math.PI / 2 + tilt; g.add(ring);
+    const pend = new THREE.Mesh(HG.disc, m); pend.scale.set(0.02, 0.006, 0.02); pend.rotation.x = Math.PI / 2; pend.position.set(0, fy - cy - 0.024, fz - cz0 + 0.004); g.add(pend);
+    g.position.set(0, cy, cz0); peopleAttachRest(R, t.chestIdx, g);
+  }
+  peopleJayProps(h, true);
+}
+/** Move the camera / phone / mic onto the realistic right hand (or back to the procedural hand). */
+function peopleJayProps(h, toReal) {
+  const P = player.props; if (!P || !P.camera || h !== player.h) return; const R = h.real;
+  for (const o of [P.camera, P.phone, P.mic]) {
+    if (!o.userData.procLocal) o.userData.procLocal = { p: o.position.clone(), q: o.quaternion.clone() };
+    const pl = o.userData.procLocal;
+    if (toReal && R) { const qi = _pq2.copy(R.t.B[R.t.handR]).invert(); o.position.copy(pl.p).applyQuaternion(qi); o.quaternion.copy(qi).multiply(pl.q); R.bones[R.t.handR].add(o); }
+    else { o.position.copy(pl.p); o.quaternion.copy(pl.q); h.bones.handR.add(o); }
+  }
+}
+
+/* ---------- who gets which body ---------- */
+function peoplePoolFor(n) {
+  const type = n.bouncer ? 'bouncer' : n.type, want = type === 'model' ? 'f' : null;
+  let pool = PEOPLE.cast.filter(t => (t.tags || []).includes(type) && (!want || t.sex === want));
+  if (!pool.length) pool = PEOPLE.cast.filter(t => (t.tags || []).includes('local'));
+  return pool;
+}
+function peopleAssign(n) {
+  if (CFG.people === false || !PEOPLE.ready || !n || !n.h) return;
+  const pool = peoplePoolFor(n); if (!pool.length) return;
+  // avoid twins standing next to each other: prefer a body none of the 4 nearest NPCs wear
+  const near = NPCS.filter(o => o !== n && o.h.real).map(o => [o, (o.pos.x - n.pos.x) ** 2 + (o.pos.z - n.pos.z) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0].h.real.t);
+  const fresh = pool.filter(t => !near.includes(t)), t = mpick(fresh.length ? fresh : pool);
+  n.h.look.procHeight ??= n.h.look.height || 1; n.h.look.procFemale ??= !!n.h.look.female;
+  peopleAttach(n.h, t); n.h.look.female = t.sex === 'f';
+  const s = rrM(0.97, 1.03); n.h.mesh.scale.setScalar(s); n.h.look.height = s;
+}
+function peopleJay() { if (player.h) { if (CFG.people !== false && PEOPLE.jay) peopleAttach(player.h, PEOPLE.jay, { jay: true }); else peopleDetach(player.h); } }
+function peopleApplyAll() {
+  peopleJay();
+  for (const n of NPCS) {
+    if (CFG.people === false) { if (n.h.real) { peopleDetach(n.h); const L = n.h.look; L.height = L.procHeight || 1; L.female = !!L.procFemale; n.h.mesh.scale.setScalar(L.height); } }
+    else if (!n.h.real) peopleAssign(n);
+  }
+}
+
+/* ---------- loading (hosted build: assets/manifest.json → "people") ---------- */
+async function peopleLoad(man, rel) {
+  if (!man || PEOPLE.loading) return; PEOPLE.loading = true;
+  const { gltf: L } = await assetLoaders();
+  const load = async file => { const url = rel(file), r = await fetch(url); if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+    const buf = await r.arrayBuffer(); const g = await new Promise((res, rej) => L.parse(buf, url.replace(/[^/]*$/, ''), res, rej)); return peoplePrepare(g, file); };
+  ASSETS.status.people = 'loading';
+  if (man.jay) { try { PEOPLE.jay = await load(man.jay); peopleJay(); } catch (e) { console.warn('[people] jay', e); } }
+  const cast = man.cast || []; let next = 0, failed = 0;
+  const worker = async () => { while (next < cast.length) { const c = cast[next++]; try { const t = await load(c.file); t.sex = c.sex; t.tags = c.tags || []; PEOPLE.cast.push(t); } catch (e) { failed++; console.warn('[people]', e); } } };
+  await Promise.all([worker(), worker(), worker()]);
+  PEOPLE.ready = true; ASSETS.status.people = `${PEOPLE.cast.length} realistic people${PEOPLE.jay ? ' + Jay' : ''}${failed ? ` · ${failed} failed` : ''}`;
+  if (CFG.people !== false) peopleApplyAll();
 }
 
 /* =====================================================================================
@@ -8479,7 +8703,7 @@ function openPause() {
   G.ui = 'pause'; G.paused = true; unlockPointer(); $('pause').classList.remove('hidden');
   const rows = [['WASD / Stick', 'Move · drive (throttle/steer)'], ['Mouse / Right side drag', 'Look around (click to lock mouse)'], ['Shift', 'Sprint'], ['Space', 'Jump / vault · Handbrake drift'], ['M', 'Full map — click anywhere to TELEPORT (right-click: GPS)'], ['E', 'Interact: drive, sit, buy, DJ, talk, exit'], ['V', 'Toggle 1st / 3rd person'], ['Tab / P', 'Smartphone (contacts, GPS, radio, garage)'], ['1–4 / Q', 'Gear: Hands · Nikon DSLR · Phone · Microphone'], ['F', 'Phone flashlight (photo mode: filter)'], ['R', 'Radio station (in vehicle)'], ['H / L', 'Horn · Headlights (auto → low → high → off)'], ['Z / X / C', 'Left / right / hazard signals'], ['N / G', 'Sonata sunroof · Police siren'], ['DJ booth', 'A/D crossfader · W/S filter · Space drop · H airhorn · R scratch · F strobe · M mic'], ['Nikon', 'Click shutter · Wheel zoom · F filter · T aperture · G grid']];
   $('ctrlTable').innerHTML = rows.map(r => `<span>${r[0]}</span><span>${r[1]}</span>`).join('');
-  $('setSens').value = Math.round(CFG.mouseSens * 10000); $('setInv').checked = CFG.invertY; $('setVol').value = Math.round(CFG.volume * 100); $('setMus').value = Math.round(CFG.music * 100); $('setQ').value = CFG.quality; $('setFps').checked = CFG.showFps; $('setFL').checked = CFG.florida !== false; $('setW').value = WEATHER.mode; $('setMB').checked = !CFG.noMB;
+  $('setSens').value = Math.round(CFG.mouseSens * 10000); $('setInv').checked = CFG.invertY; $('setVol').value = Math.round(CFG.volume * 100); $('setMus').value = Math.round(CFG.music * 100); $('setQ').value = CFG.quality; $('setFps').checked = CFG.showFps; $('setFL').checked = CFG.florida !== false; $('setPP').checked = CFG.people !== false; $('setW').value = WEATHER.mode; $('setMB').checked = !CFG.noMB;
 }
 function closePause() { $('pause').classList.add('hidden'); G.paused = false; G.ui = null; lockPointer(); }
 function initUI() {
@@ -8501,6 +8725,7 @@ function initUI() {
   $('setMB').onchange = e => { CFG.noMB = !e.target.checked; saveSettings(); };
   $('setFps').onchange = e => { CFG.showFps = e.target.checked; saveSettings(); };
   $('setFL').onchange = e => { CFG.florida = e.target.checked; saveSettings(); };
+  $('setPP').onchange = e => { CFG.people = e.target.checked; saveSettings(); peopleApplyAll(); };
   document.querySelectorAll('.djBtn').forEach(b => b.addEventListener('click', () => { const a = b.dataset.act; if (a === 'exit') stopDJ(); else djAction(a); }));
   $('xfader').oninput = e => { DJ.xf = e.target.value / 100; }; $('filterKnob').oninput = e => { DJ.filt = e.target.value / 100; };
   if (IS_TOUCH) $('startCtrls').innerHTML = '<div><b>Left stick</b> move / drive</div><div><b>Drag right side</b> look</div><div><b>E</b> interact · enter/exit</div><div><b>JUMP</b> jump · handbrake</div><div><b>RUN</b> sprint</div><div><b>📱</b> phone · <b>👁</b> camera · <b>GEAR</b> Nikon/mic</div>';
