@@ -2,6 +2,6 @@
 _test_mock.html
 _test_real.html
 tests/out/
-tests/three/
+tests/three
 __pycache__/
 *.pyc
