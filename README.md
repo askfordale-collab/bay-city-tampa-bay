@@ -1,10 +1,14 @@
 # Bay City: Tampa Bay
 
-An open-world nightlife life-sim that runs in the browser. Plain static files, no build step.
+An open-world nightlife life-sim that runs in the browser. Hosting needs only these static files (no build step on the server).
+
+**Changing the game?** Read [`AGENTS.md`](AGENTS.md) first. The code lives in `src/` and is built into `index.html` with `python3 src/build.py`. Tests are in `tests/`.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The whole game (three.js is loaded from the jsDelivr CDN) |
+| `index.html` | The whole game (three.js is loaded from the jsDelivr CDN), built from `src/` |
+| `src/` | The source code and `build.py` |
+| `tests/` | Browser tests and a screenshot tool (see `AGENTS.md`) |
 | `music/` | The 9 soundtrack MP3s, streamed when a song plays |
 | `models/`, `textures/`, `hdri/` | Optional real assets — see `assets/README.md` |
 | `assets/manifest.json` | Lists which asset files go in which slot |

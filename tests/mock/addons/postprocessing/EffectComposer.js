@@ -1,0 +1,2 @@
+import { WebGLRenderTarget } from '../../three.module.js';
+export class EffectComposer { constructor(r, rt) { this.renderer = r; this.renderTarget1 = rt || new WebGLRenderTarget(1, 1); this.renderTarget2 = this.renderTarget1.clone(); this.passes = []; } addPass(p) { this.passes.push(p); if (p.setSize) p.setSize(800, 600); } setPixelRatio() { } setSize(w, h) { for (const p of this.passes) if (p.setSize) p.setSize(w, h); } render() { for (const p of this.passes) if (p.render && p.enabled !== false) p.render(this.renderer, this.renderTarget1, this.renderTarget2); } }
