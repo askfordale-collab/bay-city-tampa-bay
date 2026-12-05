@@ -5280,7 +5280,7 @@ function buildJayUnit() {
   for (const [u0, u1, w0, w1, y0, y1, col] of [[7.0, 7.35, 1.2, 1.9, 0.45, 1.0, '#f2f0ff'], [6.95, 7.3, 2.1, 2.7, 0.45, 0.95, '#e6c8ff'], [6.95, 7.3, 3.0, 3.55, 0.45, 0.92, '#ffc0e0'], [4.0, 4.6, 5.95, 6.3, 0.45, 0.95, '#e6c8ff'], [5.0, 5.6, 5.95, 6.3, 0.45, 0.95, '#b23a4a'], [5.8, 6.3, 5.95, 6.3, 0.45, 0.92, '#8a5ab8']]) L.box('paint', u0, u1, y0, y1, w0, w1, C(col));
   L.box('paint', 4.6, 6.2, 0.45, 0.6, 5.3, 5.95, C('#b23a4a'));                                  // red throw
   // white coffee table with the DJ controller, laptop and headphones
-  { const top = 0.44; L.box('paint', 3.4, 4.2, top - 0.04, top, 1.8, 4.0, C('#e2e2e4')); for (const [u, w] of [[3.45, 1.85], [4.15, 1.85], [3.45, 3.95], [4.15, 3.95]]) L.box('paint', u - 0.04, u + 0.04, 0, top - 0.04, w - 0.04, w + 0.04, C('#f6f6f6'));
+  { const top = 0.44; L.box('paint', 3.4, 4.2, top - 0.04, top, 1.8, 4.0, C('#d2d3d6')); for (const [u, w] of [[3.45, 1.85], [4.15, 1.85], [3.45, 3.95], [4.15, 3.95]]) L.box('paint', u - 0.04, u + 0.04, 0, top - 0.04, w - 0.04, w + 0.04, C('#f6f6f6'));
     L.col(3.4, 4.2, 0, top, 1.8, 4.0, 1, 'table');
     L.box('paint', 3.5, 4.1, top, top + 0.05, 2.15, 2.95, C('#16161a')); for (const w of [2.33, 2.77]) { const [x, z] = L.P(3.8, w); addStatic('metal', place(cyl(0.085, 0.085, 0.02, 20), x, top + 0.06, z), C('#c9ccd4')); }
     L.box(nkey('#ff2d95'), 3.55, 3.62, top + 0.05, top + 0.06, 2.45, 2.65); L.box(nkey('#19d3ff'), 3.98, 4.05, top + 0.05, top + 0.06, 2.45, 2.65);
@@ -5321,8 +5321,8 @@ function buildJayUnit() {
   stairs(L, T, 1.45, D - T - 0.75, 12.0, 0, f2, 'w', 'wood', C('#7a5a3a')); rail(L, 1.45, 1.5, 12.0, D - T - 0.75, f2, 'iron', 1.0);
   for (const r of rectHoles([T, W - T, T, D - T], [[T, 1.45, 12.0, D - T - 0.75]])) slab(L, r[0], r[1], r[2], r[3], f2, 'wood', C('#a07a50'), 0.3);
   rail(L, T, 1.45, D - T - 0.78, D - T - 0.73, f2, 'iron', 1.0);
-  for (const r of rectHoles([T, W - T, T, D - T], [[T, 1.45, 12.0, D - T - 0.75]])) L.box('paint', r[0], r[1], f2 - 0.32, f2 - 0.3, r[2], r[3], C('#cfc9c0'));   // painted ceiling under the upstairs floor
-  const R1 = room(L, { id: 'home', name: 'Jay’s Townhome', y0: -0.5, y1: f2 - 0.2, ceil: f2 - 0.35, light: ['#fff1d6', '#cdb0ff'], lights: [[0.5, 0.2], [0.5, 0.5], [0.5, 0.85]], lh: 2.15 }); R1.lightK = 0.5;
+  for (const r of rectHoles([T, W - T, T, D - T], [[T, 1.45, 12.0, D - T - 0.75]])) L.box('paint', r[0], r[1], f2 - 0.32, f2 - 0.3, r[2], r[3], C('#aea89f'));   // painted ceiling under the upstairs floor
+  const R1 = room(L, { id: 'home', name: 'Jay’s Townhome', y0: -0.5, y1: f2 - 0.2, ceil: f2 - 0.35, light: ['#ffeccc', '#e2d2ff'], lights: [[0.5, 0.31], [0.55, 0.56], [0.5, 0.86]], lh: 2.8 }); R1.lightK = 0.42;   // lh counts from y0 (-0.5): bulbs ~0.6 m under the ceiling, none over the coffee table
   // ===== upstairs: bedroom (front), bath, studio (back) =====
   const y2 = f2, wall = (u0, u1, w0, w1, y0 = y2, y1 = h - 0.35) => L.box('paint', u0, u1, y0, y1, w0, w1, C('#efe9df'), 2, true);
   wall(T, 0.6, 8.2, 8.34); wall(1.6, W - T, 8.2, 8.34); wall(0.6, 1.6, 8.2, 8.34, y2 + 2.2);           // bedroom wall + doorway
@@ -5336,7 +5336,7 @@ function buildJayUnit() {
     L.box('paint', 3.0, 4.8, y2, y2 + 0.85, 11.45, 12.0, C('#f4f4f4'), 2, true, 1); L.box('metal', 3.1, 4.7, y2 + 1.15, y2 + 2.15, 11.98, 12.0, C('#cfe8ff')); const [gx, gz] = L.P(3.9, 11.0); INTERACT.push({ x: gx, y: y2 + 1, z: gz, r: 1.4, kind: 'home', label: 'Groom: Brush · Cologne · Line-Up ✨', act: () => lifeAct('groom') }); }
   { L.box('wood', 2.6, W - T, y2, y2 + 0.76, D - T - 0.7, D - T, C('#2a2a2e'), 2, true, 1); const [x, z] = L.P(5.4, D - T - 0.05); tv(x, y2 + 1.35, z, 1.5, 0.85, L.dir(0, -1)); const [x2, z2] = L.P(3.6, D - T - 0.05); tv(x2, y2 + 1.3, z2, 0.9, 0.6, L.dir(0, -1));
     L.box(nkey('#9a4dff'), 2.6, W - T, y2 + 0.76, y2 + 0.78, D - T - 0.72, D - T - 0.7); const [ix, iz] = L.P(4.8, 15.6); INTERACT.push({ x: ix, y: y2 + 1, z: iz, r: 1.6, kind: 'home', label: 'Workstation: Edit Shoots · Bookings 💻', act: () => lifeAct('workstation') }); }
-  const R2 = room(L, { id: 'home2', name: 'Jay’s Townhome — Upstairs', y0: f2 - 0.2, y1: h, ceil: h - 0.4, light: ['#fff1d6', '#cdb0ff'], lights: [[0.5, 0.25], [0.5, 0.75]], lh: f2 + 2.3 }); R2.lightK = 0.6;
+  const R2 = room(L, { id: 'home2', name: 'Jay’s Townhome — Upstairs', y0: f2 - 0.2, y1: h, ceil: h - 0.4, light: ['#ffeccc', '#e2d2ff'], lights: [[0.5, 0.25], [0.5, 0.75]], lh: 2.35 }); R2.lightK = 0.55;   // lh counts from y0 (upstairs floor)
   BUILDINGS.push({ ...L.rect(0, W, 0, D), h: h + 2.5, kind: 'house' });
   const [hx, hz] = L.P(2.2, 7.2); HOME.spawn = { x: hx, z: hz, yaw: L.dir(0, -1) }; const [dx, dz] = L.P(1.3, -2.2); HOME.door = { x: dx, z: dz, yaw: L.dir(0, 1) };
   venue({ id: 'home', name: 'Jay’s Townhome (Home)', addr: 'Lakeview Village · Brandon (gated)', cat: 'home', icon: '🏠', color: '#ffd166', rect: L.rect(0, W, 0, D), h: 9, door: HOME.door, blurb: 'Pre-game hub: practice on the controller, shower, groom, wardrobe, pre-game, workstation, sleep.' });
