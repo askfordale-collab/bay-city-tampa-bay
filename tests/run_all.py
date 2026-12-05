@@ -43,7 +43,7 @@ def main():
         except subprocess.TimeoutExpired as e:
             out, code = (e.stdout or b'').decode(errors='replace') + '\nTIMEOUT', -1
         lines = [l for l in out.splitlines() if l.strip()]
-        print('\n'.join(lines[-14:]))
+        print('\n'.join(lines if os.environ.get('BC_VERBOSE') else lines[-14:]))   # BC_VERBOSE=1 prints everything
         counts = LAST_COUNT.findall(out)
         ok = code == 0 and bool(counts) and counts[-1] in ('0', '[]')
         results.append((name, ok, time.time() - t0))

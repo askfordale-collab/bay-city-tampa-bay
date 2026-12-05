@@ -139,6 +139,6 @@ function buildBeachLot(x0, x1, z0, z1) {
   venue({ id: 'beachlot', name: 'Pier 60 Public Parking', addr: 'Clearwater Beach · flat rate', cat: 'landmark', icon: '🅿️', color: '#4da3ff', rect: { x0, x1, z0, z1 }, h: 1, door: { x: px, z: pz + 3, yaw: Math.PI }, blurb: 'Scarce on Saturdays — $30–$50 flat. Circling drains your Mood.' });
 }
 function buildLifeWorld() {
-  buildCauseway(); buildCommunity(); buildBrandonStrip(); buildWeekendSpots(); hookYborGames(); buildDaleMabryClubs(); buildParking(); buildHardRock(); const nb = buildBarGames(); if (typeof DEBUG_BARGAMES !== 'undefined') console.log('bar games placed', nb);
+  buildCauseway(); buildCommunity(); buildBrandonStrip(); buildWeekendSpots(); hookYborGames(); buildDaleMabryClubs(); buildStadium(); buildParking(); buildHardRock(); const nb = buildBarGames(); if (typeof DEBUG_BARGAMES !== 'undefined') console.log('bar games placed', nb);
   SPOTS.spawn = { x: HOME.spawn.x, z: HOME.spawn.z, yaw: HOME.spawn.yaw }; SPOTS.sonata = { x: HOME.car.x, z: HOME.car.z, yaw: HOME.car.yaw };
 }

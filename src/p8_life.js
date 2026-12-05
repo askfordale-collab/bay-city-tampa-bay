@@ -135,7 +135,9 @@ function vipMoment() {
 function spotOccupancy(s) { const d = nightDow(), t = nightT();
   if (s.zone === 'ybor') return (d === 5 || d === 6) && t > 19 ? 0.88 : t > 18 && t < 27 ? 0.55 : 0.3;
   if (s.zone === 'beach') return d === 6 && t > 10 && t < 19 ? 0.93 : d === 0 && t > 11 && t < 19 ? 0.75 : 0.3;
-  if (s.zone === 'hcc') return t > 7 && t < 21 && d > 0 && d < 6 ? 0.8 : 0.15; return 0.35; }
+  if (s.zone === 'hcc') return t > 7 && t < 21 && d > 0 && d < 6 ? 0.8 : 0.15;
+  if (s.zone === 'stadium') return t > 17.5 && t < 24.2 ? 0.85 : 0.06;   // event lot: packed on show nights
+  return 0.35; }
 function setSpot(s, occ) { if (s.occ === occ) return; s.occ = occ; s.col.mask = occ ? 3 : 0; const d = new THREE.Object3D(); d.position.set(s.x, 0, s.z); d.rotation.y = s.yaw; d.scale.setScalar(occ ? 1 : 0.0001); d.updateMatrix(); PARK.inst.setMatrixAt(s.i, d.matrix); PARK.wheels.setMatrixAt(s.i, d.matrix); PARK.dirty = true; }
 function lifeParking(dt) {
   if (!PARK.inst) return; const P = player.car ? player.car.pos : player.pos;
@@ -323,8 +325,8 @@ function extractionChoice() {
 function afterParty() { const W = LIFE.wing; LIFE.wing = null; LIFE.night.events.add('After-party'); lifeMood(30); G.fame += 4; AUDIO.cheer(0.8); notify('AFTER-PARTY 🎉', 'The crew made it to Brandon. DJ TILEO mix on the home speakers — what a night. Mood +30', '#ffd166');
   for (const n of LIFE.party) { n.riding = false; n.h.mesh.visible = true; n.pos.set(HOME.spawn.x + rr(-2, 2), 0, HOME.spawn.z + rr(-2, 2)); n.beh = { type: 'dance', club: { standX: HOME.spawn.x, standZ: HOME.spawn.z } }; n.state = 'dance'; } LIFE.party = []; }
 /* ---------- business mode: DJ gigs + photo shoots + socials ---------- */
-const GIG_PREFS = { tileo: ['tileo', 'afro'], badmonkey: ['hiphop'], prana: ['hiphop', 'rnb'], tangra: ['tileo'], tangraRoof: ['afro', 'rnb'], showbar: ['tileo', 'hiphop'], beachstage: ['afro', 'tileo'], hollander: ['tileo', 'afro'], ritz: ['tileo', 'hiphop'], castle: ['tileo'], sandbar: ['hiphop', 'afro'] };
-function seedBookings() { LIFE.bookings.push({ kind: 'gig', club: 'tileo', dow: 5, time: 23.5, place: 'Club TILEO', pay: 450 }, { kind: 'gig', club: 'beachstage', dow: 6, time: 15, place: 'Pier 60 Sunset Stage', pay: 350 }, { kind: 'gig', club: 'hollander', dow: 0, time: 14, place: 'The Hollander', pay: 400 },
+const GIG_PREFS = { rjs: ['tileo', 'hiphop'], tileo: ['tileo', 'afro'], badmonkey: ['hiphop'], prana: ['hiphop', 'rnb'], tangra: ['tileo'], tangraRoof: ['afro', 'rnb'], showbar: ['tileo', 'hiphop'], beachstage: ['afro', 'tileo'], hollander: ['tileo', 'afro'], ritz: ['tileo', 'hiphop'], castle: ['tileo'], sandbar: ['hiphop', 'afro'] };
+function seedBookings() { LIFE.bookings.push({ kind: 'gig', club: 'rjs', dow: 6, time: 21, place: 'Raymond James Stadium (headliner)', pay: 2500 }, { kind: 'gig', club: 'tileo', dow: 5, time: 23.5, place: 'Club TILEO', pay: 450 }, { kind: 'gig', club: 'beachstage', dow: 6, time: 15, place: 'Pier 60 Sunset Stage', pay: 350 }, { kind: 'gig', club: 'hollander', dow: 0, time: 14, place: 'The Hollander', pay: 400 },
   { kind: 'shoot', who: 'Aaliyah', dow: 4, time: 17.5, place: 'Clearwater Beach', x: -860, z: -200, style: 'Swimwear', pay: 350 }, { kind: 'shoot', who: 'Brianna', dow: 2, time: 18, place: 'DJ TILEO HQ studio', x: 466, z: 30, style: 'Glamour', pay: 300 }); }
 function lifeGigStart(club) { LIFE.cover[club.id === 'prana1' ? 'prana' : club.id] = nightKey(); const BK = LIFE.activeBooking; DJ.gig = BK && BK.kind === 'gig' && BK.club === club.id ? BK : null; DJ.prefs = GIG_PREFS[club.id] || ['tileo']; DJ.genreHits = 0; DJ.t0 = G.elapsed; DJ.hypeSum = 0; DJ.hypeN = 0;
   if (DJ.gig) notify('PAID GIG 💼', `${DJ.gig.place} · ${fmtMoney(DJ.gig.pay)} base + tips. Read the crowd: switch genres with 1–4 and watch the hype.`, '#ffd166'); else notifyQuick('Genres: 1 Hip-Hop · 2 R&B · 3 Afrobeats · 4 EDM — match the crowd'); }
@@ -406,7 +408,7 @@ function npcTalkLabel(n) {
   if (LIFE.scout && !LIFE.scout.tried.has(n) && (n.photogenic ?? (n.photogenic = ['model', 'beach', 'clubgoer', 'dancer'].includes(n.type) && Math.random() < 0.45))) return '✨ Scout ' + n.name;
   return 'Talk to ' + n.name;
 }
-const WAYMO_DESTS = ['tileo', 'showbar', 'coyote', 'prana', 'ritz', 'centro', 'reservoir', 'belle', 'alehouse', 'lucky', 'baylanes', 'beachstage', 'hollander', 'clearwater', 'stpete', 'hq', 'impound'];
+const WAYMO_DESTS = ['tileo', 'showbar', 'coyote', 'prana', 'ritz', 'centro', 'reservoir', 'belle', 'alehouse', 'lucky', 'baylanes', 'beachstage', 'hollander', 'clearwater', 'stpete', 'rjs', 'hq', 'impound'];
 function lifePhone(screen, b, title) {
   const row = (life, ico, col, main, sub, extra = '') => `<div class="pRow" data-life="${life}" ${extra}><div class="av" style="background:${col}">${ico}</div><div>${main}<small>${sub}</small></div></div>`;
   if (screen === 'tonight') {

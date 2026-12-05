@@ -513,6 +513,7 @@ const LANDS = [
   { id: 'tampa', x0: 170, x1: 916, z0: -420, z1: 400 },       // Downtown, Riverwalk, Ybor City, Channel District
   { id: 'brandon', x0: 1100, x1: 1520, z0: -300, z1: 300 },   // Brandon suburbs (east across McKay Bay)
   { id: 'reservation', x0: 916, x1: 1100, z0: -430, z1: -232 }, // north of McKay Bay: Seminole Tribe's Tampa reservation (Hard Rock)
+  { id: 'stadium', x0: 40, x1: 420, z0: -700, z1: -420 },     // West Tampa north of Columbus Dr: Raymond James Stadium (p3z_stadium.js)
 ];
 const BEACH = { x0: -945, x1: -820, z0: -420, z1: 420 };
 const BRIDGE = { x0: -560, x1: 40, hw: 9.5 };                 // Howard Frankland / Courtney Campbell causeway (z = 0)
@@ -521,8 +522,8 @@ const CAUSEWAY = { x0: 916, x1: 1100, hw: 9.5, y: 0.06 };          // Selmon Exp
 const PIER = { x0: -1060, x1: -866, z: -100, hw: 6, h: 1.3 };
 const DOCKS = [{ x0: 228, x1: 372, z0: 400, z1: 405 }, { x0: 245, x1: 250, z0: 405, z1: 442 }, { x0: 285, x1: 290, z0: 405, z1: 442 }, { x0: 325, x1: 330, z0: 405, z1: 442 }, { x0: 365, x1: 370, z0: 405, z1: 442 }];
 const POOL = { x0: -796, x1: -777, z0: 52, z1: 98, y: -1.25 };
-const SHORE_RECT = { x: -1250, z: -650, w: 2950, h: 1300 };
-const WORLD_BOUNDS = { x0: -1080, x1: 1540, z0: -440, z1: 450 };
+const SHORE_RECT = { x: -1250, z: -760, w: 2950, h: 1410 };
+const WORLD_BOUNDS = { x0: -1080, x1: 1540, z0: -720, z1: 450 };
 const GRASS = [];   // grass patch rects (filled by world builder) for footstep sounds
 const ROAD_HW = 7;
 const ROADS = [
@@ -543,6 +544,9 @@ const ROADS = [
   { ew: false, x: 90, a: -200, b: 200, name: 'Westshore Blvd' },
   { ew: false, x: 90, a: -300, b: -200, name: 'N Dale Mabry Hwy' }, { ew: true, z: -300, a: 90, b: 200, name: 'W Columbus Dr' },
   { ew: false, x: -740, a: -300, b: 300, name: 'Gulf Boulevard' }, { ew: false, x: -650, a: -300, b: 300, name: 'Pasadena Avenue' },
+  // stadium district (appended last so every older road keeps its node ids)
+  { ew: false, x: 90, a: -686, b: -300, name: 'N Dale Mabry Hwy' }, { ew: true, z: -440, a: 90, b: 405, name: 'Dr. Martin Luther King Jr. Blvd' },
+  { ew: true, z: -686, a: 90, b: 405, name: 'Tampa Bay Blvd' }, { ew: false, x: 405, a: -686, b: -440, name: 'N Himes Ave' },
 ];
 const FLOORS = [];   // walkable upper levels / stairs (Ybor venues): {x0,x1,z0,z1,y,s} or ramps {.., ax, a, b, ya, yb}
 const SURFS = [];    // special ground surfaces for footsteps: {x0,x1,z0,z1,s}
@@ -578,7 +582,7 @@ function groundInfo(x, z, hint) {
   for (const d of DOCKS) if (inRect(x, z, d)) { GI.y = 0.05; GI.s = 'wood'; return GI; }
   for (const L of LANDS) if (inRect(x, z, L)) {
     if (L.id === 'west' && inRect(x, z, POOL)) { GI.y = POOL.y; GI.s = 'pool'; return GI; }
-    if (hint !== undefined && x > 380) { let by = 0, bs = null; const lim = hint + 0.62; for (const f of FLOORS) { if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) continue; const fy = floorY(f, x, z); if (fy <= lim && fy > by) { by = fy; bs = f.s; } } if (bs) { GI.y = by; GI.s = bs; return GI; } }
+    if (hint !== undefined && (x > 380 || z < -420)) { /* upper floors: Ybor/Brandon (x > 380) + the stadium district */ let by = 0, bs = null; const lim = hint + 0.62; for (const f of FLOORS) { if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) continue; const fy = floorY(f, x, z); if (fy <= lim && fy > by) { by = fy; bs = f.s; } } if (bs) { GI.y = by; GI.s = bs; return GI; } }
     GI.y = 0; GI.s = surfaceAt(x, z); return GI;
   }
   if (inRect(x, z, BEACH)) { const y = sandH(x); if (y > WATER_Y - 0.55) { GI.y = y; GI.s = x > -831 ? 'wood' : 'sand'; return GI; } }
@@ -591,6 +595,7 @@ function districtAt(x, z) {
   if (x < -820) return z > -110 && z < -90 && x < -866 ? ['Clearwater Pier', 'Gulf of Mexico'] : [z < 0 ? 'Clearwater Beach' : 'St. Pete Beach', 'Gulf Coast'];
   if (x < -560) { if (x < -751 && z > 0 && z < 150) return ['The Hollander', 'Poolside Dayclub · St. Pete']; return [z < 0 ? 'Clearwater' : 'St. Petersburg', 'Pinellas County']; }
   if (x < 40) { if (Math.abs(z) < 12) return x < -260 ? ['Courtney Campbell Causeway', 'Old Tampa Bay'] : ['Howard Frankland Bridge', 'Old Tampa Bay']; return ['Old Tampa Bay', 'Open Water']; }
+  if (z < -420 && x >= 40 && x <= 420) { const v = venueAt(x, z); return v ? [v.name, v.addr] : ['N Dale Mabry Hwy', 'West Tampa · stadium district']; }
   if (x < 140 && z < -199 && z > -301) { const v = venueAt(x, z); return v ? [v.name, v.addr] : ['N Dale Mabry Hwy', 'West Tampa · the strip-club mile']; }
   if (x < 140) return ['Westshore', 'Tampa'];
   if (x < 170) return ['Hillsborough River', 'Tampa'];

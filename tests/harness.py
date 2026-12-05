@@ -32,6 +32,7 @@ CDN_ADDONS = '"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examp
 # `let` that is later reassigned shows its old value: expose objects (G, player, LIFE...) and read fields.
 # A name that is not declared in the game makes the page throw, so remove names you delete from the game.
 EXPOSE = """
+    RJS RJS_SHOWS rjsShowNow rjsGate rjsBooth rjsBuyTicket rjsFireworks rjsCannons rjsFlames rjsTeleport rjsBackstage rjsW nightKey PART FLOORS
     MG dancerPixels dancerClassify dancerStockings dancerTex CAM rayStatic bridgeH BRIDGE DM PARK dmTip dmRain
     dmPrivate dmSpaceship dmChampagne dmSteak dmUpdate peopleDancers peopleHeels peopleShoeGeo DANCER_LOOKS
     COVER_CLUBS LIFE G player VEHICLES NPCS INTERIORS VENUES LANDMARKS FLOORS YB TRAM_STOPS BM teleportTo

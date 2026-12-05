@@ -503,7 +503,7 @@ function addSkid(v, k, x, y, z) {
 }
 
 /* ---------- particles (smoke, splashes, sparks, confetti, spray) ---------- */
-const PART = { n: 700, idx: 0 };
+const PART = { n: 2000, idx: 0 };   // room for stadium fireworks + pyro
 function initParticles() {
   const n = PART.n, g = new THREE.BufferGeometry();
   PART.pos = new Float32Array(n * 3); PART.col = new Float32Array(n * 3); PART.size = new Float32Array(n); PART.alpha = new Float32Array(n);

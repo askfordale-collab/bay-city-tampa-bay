@@ -174,7 +174,8 @@ function buildGround() {
   gb('wood').flat(170, 240, 386, 400, 0.045, WHITE, 4);
 }
 function landSpanX(z) { const out = []; for (const L of LANDS) if (z >= L.z0 && z <= L.z1) out.push([L.x0, L.x1]); return out; }
-function landSpanZ(x) { for (const L of LANDS) if (x >= L.x0 && x <= L.x1) return [L.z0, L.z1]; return null; }
+/** z-span of land at x; touching land rects merge (Westshore + the stadium district share x 40..140). */
+function landSpanZ(x) { let sp = null; for (const L of [...LANDS].sort((a, b) => a.z0 - b.z0)) if (x >= L.x0 && x <= L.x1) { if (!sp) sp = [L.z0, L.z1]; else if (L.z0 <= sp[1]) sp[1] = Math.max(sp[1], L.z1); } return sp; }
 function buildRoads() {
   const white = C('#f4f4f0'), yellow = C('#f2c230'), curbC = C('#c9c6bf');
   const mk = gb('marking');
@@ -366,11 +367,13 @@ function buildEdges() {
   railing(170.4, -420, 170.4, 400, RIVER_BRIDGES.map(z => [z + 420 - 10, z + 420 + 10]), { led: true, color: '#1b1d21' });
   railing(170, 399.6, 228, 399.6, [], { led: true, color: '#1b1d21' });
   railing(372, 399.6, 916, 399.6);
-  railing(915.6, -420, 915.6, 400, [[420 - 10.5, 420 + 10.5]]); railing(170, -419.6, 916, -419.6);
+  railing(915.6, -420, 915.6, 400, [[420 - 10.5, 420 + 10.5]]); railing(420, -419.6, 916, -419.6);
+  // stadium district (north of Westshore + downtown): bay side, north shore, east shore, the river's north end
+  railing(40.4, -700, 40.4, -420); railing(40, -699.6, 420, -699.6); railing(419.6, -700, 419.6, -420); railing(140, -420.4, 170, -420.4);
   // Westshore
   railing(139.6, -420, 139.6, 420, RIVER_BRIDGES.map(z => [z + 420 - 10, z + 420 + 10]));
   railing(40.4, -420, 40.4, 420, [bridgeGap(0)]);
-  railing(40, -419.6, 140, -419.6); railing(40, 419.6, 140, 419.6);
+  railing(40, 419.6, 140, 419.6);
   // West land (bay side + ends)
   railing(-560.4, -420, -560.4, 420, [bridgeGap(0)]);
   railing(-820, -419.6, -560, -419.6); railing(-820, 419.6, -560, 419.6);

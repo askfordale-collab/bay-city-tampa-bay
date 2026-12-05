@@ -153,6 +153,8 @@ async def main():
         await ev("__BC.placeRoadblock()"); await page.wait_for_timeout(1500); await page.keyboard.up('w')
         print('roadblocks', await ev("__BC.WANTED.roadblocks.length"), 'chasers', await ev("__BC.POLICE.chasers.length"))
         await ev("__BC.clearWanted('ok')"); await page.wait_for_timeout(500)
+        # the game clock can roll past 6 AM during this long test, which opens the Night Report over everything
+        await ev("if (!document.getElementById('report').classList.contains('hidden')) __BC.closeReport()"); await page.wait_for_timeout(200)
         await step('pause + settings + quality')
         await ev("__BC.openPause()"); await page.wait_for_timeout(300)
         await page.select_option('#setQ', 'medium'); await page.select_option('#setQ', 'low'); await page.select_option('#setQ', 'high')

@@ -73,8 +73,10 @@ function updateCamera(dt) {
   } else if (DJ.active) {
     const c = DJ.club; CAM.djT += dt * 0.15; const inv = c.standYaw;
     const fx = Math.sin(inv), fz = Math.cos(inv), sx = Math.cos(inv), sz = -Math.sin(inv), sw = Math.sin(CAM.djT) * 2.2;
-    const by = c.baseY || 0; _camPos.set(c.standX + fx * 6 + sx * sw, by + 2.4 + Math.sin(CAM.djT * 0.7) * 0.4, c.standZ + fz * 6 + sz * sw);
-    camera.position.lerp(_camPos, 1 - Math.exp(-dt * 3)); _camTarget.set(c.standX, by + 1.5, c.standZ); camera.lookAt(_camTarget); fovT = 60;
+    const by = c.baseY || 0;
+    if (c.djBehind) { _camPos.set(c.standX - fx * 5.5 + sx * sw * 0.8, by + 3.6 + Math.sin(CAM.djT * 0.7) * 0.3, c.standZ - fz * 5.5 + sz * sw * 0.8); _camTarget.set(c.standX + fx * 30, by + 0.6, c.standZ + fz * 30); }   // big stages: over the DJ's shoulder, out at the crowd
+    else { _camPos.set(c.standX + fx * 6 + sx * sw, by + 2.4 + Math.sin(CAM.djT * 0.7) * 0.4, c.standZ + fz * 6 + sz * sw); _camTarget.set(c.standX, by + 1.5, c.standZ); }
+    camera.position.lerp(_camPos, 1 - Math.exp(-dt * 3)); camera.lookAt(_camTarget); fovT = c.djBehind ? 66 : 60;
   } else if (PHOTO.active) {
     CAM.yaw -= dx * (PHOTO.fov / 60); CAM.pitch = clamp(CAM.pitch - dy * (PHOTO.fov / 60), -1.3, 1.2);
     head.getWorldPosition(_headPos); camera.position.set(_headPos.x + Math.sin(CAM.yaw) * 0.12, _headPos.y + 0.12, _headPos.z + Math.cos(CAM.yaw) * 0.12);
@@ -186,10 +188,10 @@ const _lc = new THREE.Color();
 function updateLightPool() {
   const P = G.focus, req = [];
   for (const c of INTERIORS) {
-    if (!c.lightPos || !c.light) continue; const inside = inInterior(c, P.x, P.y + 0.5, P.z); const near = c.outdoor && LIGHTS.nightF > 0.2 && Math.hypot(P.x - c.lightPos[0].x, P.z - c.lightPos[0].z) < 50;
+    if (!c.lightPos || !c.light) continue; const inside = inInterior(c, P.x, P.y + 0.5, P.z); const near = c.outdoor && LIGHTS.nightF > 0.2 && Math.hypot(P.x - c.lightPos[0].x, P.z - c.lightPos[0].z) < (c.lightNear || 50);
     if (!inside && !near) continue;
     const beat = AUDIO.beatPhase || 0, club = !!c.heads && c.id !== 'studio';
-    c.lightPos.forEach((p, i) => { const col = club && (c.id !== 'hq') ? (Math.floor(G.elapsed * (DJ.active ? 2.07 : 1)) + i) % 2 ? c.light[0] : c.light[1] : c.light[i % 2]; const k = DJ.active && DJ.club === c ? (DJ.strobe > 0 ? (Math.sin(G.elapsed * 50) > 0 ? 3 : 0) : 1 + (1 - beat) * 1.4) : 1; req.push({ p, col, i: (c.id === 'studio' ? 55 : 45) * k * (c.lightK || 1), d: 28, pri: 5 }); });
+    c.lightPos.forEach((p, i) => { const col = club && (c.id !== 'hq') ? (Math.floor(G.elapsed * (DJ.active ? 2.07 : 1)) + i) % 2 ? c.light[0] : c.light[1] : c.light[i % 2]; const k = DJ.active && DJ.club === c ? (DJ.strobe > 0 ? (Math.sin(G.elapsed * 50) > 0 ? 3 : 0) : 1 + (1 - beat) * 1.4) : 1; req.push({ p, col, i: (c.id === 'studio' ? 55 : 45) * k * (c.lightK || 1), d: c.lightD || 28, pri: 5 }); });
   }
   for (const v of VEHICLES) { if (!v.siren || !v.active) continue; const d = v.pos.distanceTo(P); if (d > 80) continue; const red = Math.sin(G.elapsed * 7) > 0; req.push({ v, col: red ? '#ff1a2a' : '#2a5bff', i: 90, d: 28, pri: 3 + (1 - d / 80) }); }
   if (LIGHTS.lampsOn > 0.05) {
@@ -349,7 +351,7 @@ function startDJ(club) {
   speak(mpick(['Tampa Bay, are you ready?!', 'DJ TILEO in the building!', 'Let’s get it!']));
 }
 function stopDJ() {
-  if (!DJ.active) return; lifeGigEnd(); DJ.active = false; G.ui = null; player.mode = 'foot'; document.body.classList.remove('dj');
+  if (!DJ.active) return; if (DJ.club && DJ.club.onStop) DJ.club.onStop(); lifeGigEnd(); DJ.active = false; G.ui = null; player.mode = 'foot'; document.body.classList.remove('dj');
   $('djUI').classList.add('hidden'); AUDIO.songStop(1); AUDIO.decks[1].track = null; if (AUDIO.sdecks.length && AUDIO.sdecks[0].dj) { AUDIO.songStop(0); AUDIO.decks[0].track = null; } AUDIO.decks[0].gain.gain.value = 1; AUDIO.decks[0].rev.gain.value = 1;
   const c = DJ.club; player.pos.set(c.standX + Math.sin(c.standYaw) * 2.2, 0, c.standZ + Math.cos(c.standYaw) * 2.2); player.pos.y = groundInfo(player.pos.x, player.pos.z, (c.baseY || 0) + 0.4).y; placePlayerMesh(); CAM.snap = true; CAM.yaw = c.standYaw;
   lockPointer();
@@ -366,7 +368,8 @@ function djAction(kind) {
   else if (kind === 'horn') { AUDIO.airhorn(); gain *= 0.8; }
   else if (kind === 'scratch') { AUDIO.scratch(); player.h.anim.scratch = 0.5; }
   else if (kind === 'strobe') { DJ.strobe = 1.2; gain *= 0.7; }
-  else if (kind === 'mic') { if (DJ.micT > 0) return; DJ.micT = 3; AUDIO.say(mpick(['Tampa! Make some noise!', 'Ybor City, put your hands up!', 'DJ TILEO on the decks!', 'Eight one three, let me hear you!'])); gain = 6; }
+  else if (kind === 'mic') { if (DJ.micT > 0) return; DJ.micT = 3; if (DJ.club.onDJ) DJ.club.onDJ('mic'); AUDIO.say(mpick(['Tampa! Make some noise!', 'Ybor City, put your hands up!', 'DJ TILEO on the decks!', 'Eight one three, let me hear you!'])); gain = 6; }
+  if (DJ.club.onDJ && kind !== 'mic') DJ.club.onDJ(kind, onBeat);   // venue effects (stadium pyro, lasers...)
   DJ.combo = onBeat ? DJ.combo + 1 : 0; gain *= (1 + Math.min(DJ.combo, 6) * 0.12) * djGenreMult();
   DJ.hype = Math.min(100, DJ.hype + gain);
   $('djCombo').textContent = onBeat ? (DJ.combo > 1 ? `ON BEAT ×${DJ.combo}!` : 'ON BEAT!') : 'Off beat — time it with the pulse';
@@ -804,7 +807,7 @@ function frame(now) {
       case 'knocked': updatePlayerKnocked(dt); break;
     }
     if (player.mode !== 'enter' && player.mode !== 'exit') animateHumanoid(player.h, dt, onPlayerStep);
-    updatePhoto(dt); updateInteraction(); updateVehicles(dt); updateYbor(dt); hrUpdate(dt); dmUpdate(dt); updateBigMap(dt); updateLife(dt); updateWanted(dt); updateNPCs(dt); updateDynProps(dt); updateParticles(dt); updateMission(dt); updateRoute(dt); updateBubbles(dt);
+    updatePhoto(dt); updateInteraction(); updateVehicles(dt); updateYbor(dt); hrUpdate(dt); dmUpdate(dt); rjsUpdate(dt); updateBigMap(dt); updateLife(dt); updateWanted(dt); updateNPCs(dt); updateDynProps(dt); updateParticles(dt); updateMission(dt); updateRoute(dt); updateBubbles(dt);
   } else if (G.cinematic) { updateNPCs(dt); updateVehicles(dt); updateParticles(dt); G.time += dt * 0.05; if (G.time >= 24) G.time -= 24; }
   else if (G.paused) handleKeys();
   G.focus.copy(player.car ? player.car.pos : player.pos);

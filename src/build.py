@@ -28,6 +28,7 @@ ORDER = [
     'p3z_dalemabry.js',         # Dale Mabry strip clubs
     'p3z_hardrock.js',          # Seminole Hard Rock casino
     'p3z_home.js',              # Jay's gated townhome community
+    'p3z_stadium.js',           # Raymond James Stadium + concert mode
     'p4_actors.js',             # procedural humanoids: rig, looks, outfits, animation
     'p4p_people.js',            # realistic Rocketbox bodies driven by the procedural rig
     'p5_vehicles.js',           # cars/boats, physics, traffic AI, police

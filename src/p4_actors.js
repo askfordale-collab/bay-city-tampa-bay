@@ -399,8 +399,8 @@ function sitOn(seat) {
 }
 function standUp() {
   const s = player.seat; if (s) s.occupied = null; player.seat = null; player.mode = 'foot';
-  const st = s && s.kind === 'dance' && s.y > 0.5 ? 1.1 : 0.8, nx = player.pos.x + Math.sin(player.yaw) * st, nz = player.pos.z + Math.cos(player.yaw) * st;
-  player.pos.set(nx, groundInfo(nx, nz, s ? s.y : player.pos.y).y, nz); player.h.anim.mode = 'loco'; placePlayerMesh();
+  const st = s && s.kind === 'dance' && s.y > 0.5 ? 1.1 : 0.8, nx = s && s.exit ? s.exit.x : player.pos.x + Math.sin(player.yaw) * st, nz = s && s.exit ? s.exit.z : player.pos.z + Math.cos(player.yaw) * st;   // exit: seats you can't step down from (stadium stands)
+  player.pos.set(nx, groundInfo(nx, nz, s && s.exit ? (s.exit.y ?? 0) : s ? s.y : player.pos.y).y, nz); player.h.anim.mode = 'loco'; placePlayerMesh();
 }
 function updatePlayerSit(dt) { if (typeof lifeSit === 'function') lifeSit(dt, player.seat); if (player.stamina < 100) player.stamina = Math.min(100, player.stamina + 20 * dt); if (player.health < 100) player.health = Math.min(100, player.health + 2 * dt); }
 
@@ -488,7 +488,7 @@ function spawnAllNPCs() {
 function updateNPCs(dt) {
   const P = player.pos, pc = player.car;
   for (const n of NPCS) {
-    if (n.riding) { n.h.mesh.visible = false; continue; }
+    if (n.riding || n.offstage) { n.h.mesh.visible = false; continue; }   // offstage: venue crowds that only show up for events
     const dx = n.pos.x - P.x, dz = n.pos.z - P.z, d2 = dx * dx + dz * dz;
     let lod = d2 > 230 * 230 ? 2 : d2 > 95 * 95 ? 1 : 0;
     if ((n.inside || n.seat && n.seat.yb || n.beh.type === 'staff') && d2 > 60 * 60) lod = 2;
