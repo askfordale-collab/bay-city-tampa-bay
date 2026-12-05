@@ -9,7 +9,7 @@
 <title>Bay City: Tampa Bay — starring DJ TILEO</title>
 <!--
   BAY CITY: TAMPA BAY
-  A single-file WebGL open-world sandbox starring Ja-Rell "Jay" McArthur (aka DJ TILEO).
+  A single-file WebGL open-world sandbox starring Jay (aka DJ TILEO).
   Tech: Three.js r160 (ES modules via jsDelivr CDN), EffectComposer + UnrealBloomPass + BokehPass + OutputPass,
         ACESFilmic tone mapping, PCF soft shadows, FogExp2, PBR materials, Web Audio API synthesis.
   Every texture, sound and song is generated procedurally at startup — no other external files.
@@ -440,7 +440,7 @@ body.touch #lifeObj{top:auto;bottom:205px;font-size:13px;max-width:80vw}
     <div class="logoTop">HOOD STARDOM ENTERTAINMENT PRESENTS</div>
     <h1 class="logo">BAY CITY</h1>
     <div class="logoSub">TAMPA BAY</div>
-    <div class="starring">starring <b>Ja-Rell “Jay” McArthur</b> &nbsp;aka&nbsp; <b class="tileo">DJ TILEO</b></div>
+    <div class="starring">starring <b>Jay</b> &nbsp;aka&nbsp; <b class="tileo">DJ TILEO</b></div>
     <div id="loadBarWrap"><div id="loadBar"></div></div>
     <div id="loadText">Loading Three.js engine…</div>
     <button id="playBtn" class="hidden">PLAY</button>
@@ -4444,50 +4444,7 @@ function buildCauseway() {
   billboard([['WELCOME TO', '700 70px Segoe UI, Arial', '#ffffff', 150], ['BRANDON', '900 150px Arial Black, Impact', '#ffd166', 290], ['HILLSBOROUGH COUNTY · I-4 / SR 60', '700 40px Segoe UI, Arial', '#7ff5ff', 395]], '#0c2a1a', '#1f6a3a', 1108, -20, 6, Math.PI / 2, 14, 7);
   railing(1100.4, -300, 1100.4, 300, [[300 - 10.5, 300 + 10.5]]); railing(1100, -299.6, 1520, -299.6); railing(1100, 299.6, 1520, 299.6); railing(1519.6, -300, 1519.6, 300);
 }
-/* ---------- the Brandon townhome (2 floors, every pre-game routine) ---------- */
-function buildTownhome() {
-  // private lane off Parsons Ave + the row of townhomes ("Lakeview Village")
-  gb('asphalt').flat(1207, 1336, 14, 22, 0.03, WHITE, 12); gb('marking').flat(1209, 1334, 17.93, 18.07, 0.045, C('#f2c230'));
-  for (const [x0, x1, col] of [[1222, 1230, '#e8dcc6'], [1230, 1238, '#dfe8e4'], [1238, 1246.5, '#efe0d2'], [1246.5, 1255, '#e4e0ea'], [1265, 1273.5, '#e8dcc6'], [1273.5, 1282, '#dfe8e4'], [1282, 1290.5, '#efe0d2'], [1290.5, 1299, '#e4e0ea']]) {
-    const T = lot(x0, x1, 30, 48, 'n'); T.box('wood', 0, T.W, 0, 6.8, 0, T.D, C(col), 2, true); gable(T, T.W, T.D, 6.8, 2.2, '#5a5f68');
-    T.box('trim', 0.5, 4.3, 0, 2.4, -0.05, 0, C('#f4f4f4')); T.box('trim', 5.2, 6.4, 0, 2.3, -0.05, 0, C('#3a2a1a')); windows(T, { u0: 0.5, u1: T.W - 0.5, rows: [4.2], hgt: 1.6, wid: 1.4, step: 3.6, lit: 0.6, sill: C('#ffffff'), shutters: C('#2f3a4a') });
-    T.flat('concrete', 0.3, 4.6, -8, 0, 0.04, C('#d6d2c8'), 3); BUILDINGS.push({ ...T.rect(0, T.W, 0, T.D), h: 9, kind: 'house' }); }
-  const L = lot(1255, 1265, 30, 48, 'n'), W = L.W, D = L.D, f2 = 3.4, h = 6.8;
-  shell(L, { h, key: 'wood', col: C('#d9cbb0'), inCol: C('#f1ece2'), floorKey: 'wood', floorCol: C('#b08a60'), ops: [{ u0: 6.4, u1: 7.8, type: 'door', top: 2.4, frame: '#2a2a2a' }, { u0: 8.1, u1: 9.4, type: 'glass', top: 2.3, sill: 0.8 }], parapet: false, cornice: false, roofRects: [[-0.1, W + 0.1, -0.1, D + 0.1]], ceil: '#f1ece2' });
-  gable(L, W, D, h, 2.4, '#4a4f58'); L.box('trim', 0.5, 5.3, 0, 2.5, -0.06, 0, C('#f4f4f4')); for (let k = 1; k < 5; k++) L.box('trim', 0.5, 5.3, k * 0.5 - 0.02, k * 0.5 + 0.02, -0.09, -0.06, C('#d8d8d8'));
-  L.box('concrete', 0.45, 5.7, 0, f2, 0.45, 6.6, C('#e8e2d8'), 2, true);   // garage volume
-  windows(L, { u0: 0.5, u1: W - 0.5, rows: [4.3], hgt: 1.6, wid: 1.6, step: 3.2, lit: 0.9, sill: C('#ffffff'), shutters: C('#1f3a5a') });
-  { const [x, z] = L.P(7.1, -0.15); lantern(x, 2.7, z); paintSign('UNIT 4 · LAKEVIEW VILLAGE', '#1f3a5a', '#f4f0e6', x + 0.0, 3.0, z, 2.2, 0.35, L.out, {}); }
-  L.flat('concrete', 0.45, 5.5, -8, 0, 0.045, C('#d6d2c8'), 3);
-  // ground floor: living room, home speakers, kitchen
-  for (const r of rectHoles([0.45, W - 0.45, 0.45, D - 0.45], [[8.1, 9.55, 7, 14]])) slab(L, r[0], r[1], r[2], r[3], f2, 'wood', C('#a07a50'), 0.3);
-  stairs(L, 8.1, 9.55, 7, 14, 0, f2, 'w', 'wood', C('#6a4a30')); rail(L, 8.05, 8.1, 7, 14, f2, 'iron', 1.0); rail(L, 8.1, 9.55, 6.95, 7, f2, 'iron', 1.0);
-  couch(L, 1.2, 5.2, 9.5, 0, '-w', '#2f3a4a'); { const [x, z] = L.P(3.2, 6.9); tv(x, 1.5, z, 2.6, 1.4, L.dir(0, 1)); }
-  for (const u of [0.9, 5.4]) L.box('trim', u - 0.3, u + 0.3, 0, 1.3, 7.0, 7.5, C('#111'), 2, true, 1);
-  { const [x, z] = L.P(3.2, 8.2); const s = addSeat('dance', x, z, L.dir(0, -1), 0, { label: 'Blast a DJ TILEO Mix & Dance 🔊', home: true }); HOME.danceSeat = s; }
-  bar(L, { along: 'u', s0: 1, s1: 6.5, c: 15.2, side: -1, item: 'homemeal', body: '#e8e2d8', top: '#2a2a2a', label: 'Cook & Eat Dinner (free)', staff: false, bottles: false });
-  { const [x, z] = L.P(7.2, 16.6); L.box('metal', 6.6, 7.8, 0, 1.9, 16.9, 17.55, C('#d8dde2'), 2, true, 1); INTERACT.push({ x, y: 1, z, r: 1.5, kind: 'home', label: 'Pre-Game Shots (+Buzz, +Mood)', act: () => lifeAct('pregame') });
-    const [wx, wz] = L.P(2, 13.6); INTERACT.push({ x: wx, y: 1, z: wz, r: 1.3, kind: 'home', label: 'Drink a Glass of Water', act: () => lifeAct('water') }); }
-  room(L, { id: 'home', name: 'Jay’s Townhome', y0: -0.5, y1: f2 - 0.2, ceil: f2 - 0.35, light: ['#fff1d6', '#ffd9a8'], lights: [[0.4, 0.5], [0.5, 0.85]], lh: 2.6 });
-  // upstairs: bedroom, bathroom (shower + mirror), closet, photo workstation
-  L.box('wood', 0.45, 5, f2, h - 0.35, 9.5, 9.65, C('#f1ece2'), 2, true); L.box('wood', 6.2, 8.1, f2, h - 0.35, 9.5, 9.65, C('#f1ece2'), 2, true); L.box('wood', 5, 6.2, f2 + 2.2, h - 0.35, 9.5, 9.65, C('#f1ece2'), 2);
-  L.box('wood', 4.15, 4.3, f2, h - 0.35, 9.65, 10, C('#f1ece2'), 2, true); L.box('wood', 4.15, 4.3, f2, h - 0.35, 11.2, D - 0.45, C('#f1ece2'), 2, true); L.box('wood', 4.15, 4.3, f2 + 2.2, h - 0.35, 10, 11.2, C('#f1ece2'), 2);
-  L.box('paint', 1, 4.2, f2, f2 + 0.55, 1.2, 3.4, C('#e8e8ee'), 2, true, 1); L.box('paint', 1, 4.2, f2 + 0.55, f2 + 0.75, 1.2, 1.7, C('#ffffff')); L.box('paint', 0.8, 4.4, f2, f2 + 1.3, 0.6, 0.8, C('#3a2a1a'));
-  { const [x, z] = L.P(2.6, 4.1); INTERACT.push({ x, y: f2 + 1, z, r: 1.8, kind: 'home', label: 'Sleep — End the Night 🌙', act: () => lifeAct('sleep') }); }
-  { const [x, z] = L.P(7.6, 3); L.box('wood', 6.6, 8.9, f2, f2 + 2.4, 0.5, 1.1, C('#6a4a30'), 2, true, 1); INTERACT.push({ x, y: f2 + 1, z, r: 1.6, kind: 'home', label: 'Wardrobe — Pick Tonight’s Fit', act: () => openWardrobe() }); }
-  L.box('storeGlass', 0.5, 2.2, f2, f2 + 2.2, 15.4, 15.45, WHITE); L.box('storeGlass', 2.2, 2.25, f2, f2 + 2.2, 15.4, D - 0.45, WHITE); L.box('metal', 0.5, 2.2, f2, f2 + 0.08, 15.45, D - 0.45, C('#cfd8dc'));
-  { const [x, z] = L.P(1.4, 13.8); INTERACT.push({ x, y: f2 + 1, z, r: 1.6, kind: 'home', label: 'Take a Shower 🚿', act: () => lifeAct('shower') }); }
-  L.box('paint', 0.5, 1.1, f2, f2 + 0.9, 10.5, 12.4, C('#f4f4f4'), 2, true, 1); L.box('metal', 0.46, 0.5, f2 + 1.2, f2 + 2.2, 10.6, 12.3, C('#cfe8ff'));
-  { const [x, z] = L.P(1.6, 11.5); INTERACT.push({ x, y: f2 + 1, z, r: 1.5, kind: 'home', label: 'Groom: Brush · Cologne · Line-Up ✨', act: () => lifeAct('groom') }); }
-  L.box('wood', 4.5, 7.9, f2, f2 + 0.78, 16.4, D - 0.45, C('#3a2a1a'), 2, true, 1); { const [x, z] = L.P(6.2, D - 0.5); tv(x, f2 + 1.3, z, 1.5, 0.85, L.dir(0, -1)); const [x2, z2] = L.P(5.0, D - 0.5); tv(x2, f2 + 1.3, z2, 0.9, 0.6, L.dir(0, -1)); }
-  { const [x, z] = L.P(6.2, 15.4); INTERACT.push({ x, y: f2 + 1, z, r: 1.6, kind: 'home', label: 'Workstation: Edit Shoots · Bookings 💻', act: () => lifeAct('workstation') }); }
-  room(L, { id: 'home2', name: 'Jay’s Townhome — Upstairs', y0: f2 - 0.2, y1: h, ceil: h - 0.4, light: ['#fff1d6', '#ffd9a8'], lights: [[0.4, 0.3], [0.5, 0.8]], lh: f2 + 2.3 });
-  const [hx, hz] = L.P(4, 11); HOME.spawn = { x: hx, z: hz, yaw: L.dir(0, -1) }; const [dx, dz] = L.P(7.1, -3); HOME.door = { x: dx, z: dz, yaw: L.dir(0, 1) };
-  const [cx, cz] = L.P(3, -4.6); HOME.car = { x: cx, z: cz, yaw: L.out };
-  venue({ id: 'home', name: 'Jay’s Townhome (Home)', addr: 'Lakeview Village · Brandon', cat: 'home', icon: '🏠', color: '#ffd166', rect: L.rect(0, W, 0, D), h: 9, door: HOME.door, blurb: 'Pre-game hub: shower, groom, wardrobe, pre-game, workstation, sleep.' });
-  for (const [x, z] of [[1215, 36], [1310, 36], [1320, 52], [1225, 60], [1300, 60]]) addPalm(x, z, 0.9); grassPatch(1212, 1336, 52, 136); for (let x = 1220; x < 1330; x += 18) addPalm(x, 100 + (x % 3) * 8, 0.85);
-  paintSign('WAYMO PICKUP', '#ffffff', '#1f6fe0', 1250, 1.9, 13.6, 1.8, 0.6, Math.PI, { back: '#1f6fe0' }); addStatic('metal', place(cyl(0.04, 0.04, 1.6, 6), 1250, 0.8, 13.7), C('#888')); addCircle(1250, 13.7, 0.1, -1, 2.2, 3);
-}
+/* ---------- the Brandon townhome: see p3z_home.js (gated community from Jay's photos) ---------- */
 /* ---------- the weekday venues ---------- */
 function buildBrandonStrip() {
   // MONDAY — Brandon Ale House: hospitality / industry night + bar trivia
@@ -4608,7 +4565,7 @@ function buildBeachLot(x0, x1, z0, z1) {
   venue({ id: 'beachlot', name: 'Pier 60 Public Parking', addr: 'Clearwater Beach · flat rate', cat: 'landmark', icon: '🅿️', color: '#4da3ff', rect: { x0, x1, z0, z1 }, h: 1, door: { x: px, z: pz + 3, yaw: Math.PI }, blurb: 'Scarce on Saturdays — $30–$50 flat. Circling drains your Mood.' });
 }
 function buildLifeWorld() {
-  buildCauseway(); buildTownhome(); buildBrandonStrip(); buildWeekendSpots(); hookYborGames(); buildDaleMabryClubs(); buildParking(); buildHardRock(); const nb = buildBarGames(); if (typeof DEBUG_BARGAMES !== 'undefined') console.log('bar games placed', nb);
+  buildCauseway(); buildCommunity(); buildBrandonStrip(); buildWeekendSpots(); hookYborGames(); buildDaleMabryClubs(); buildParking(); buildHardRock(); const nb = buildBarGames(); if (typeof DEBUG_BARGAMES !== 'undefined') console.log('bar games placed', nb);
   SPOTS.spawn = { x: HOME.spawn.x, z: HOME.spawn.z, yaw: HOME.spawn.yaw }; SPOTS.sonata = { x: HOME.car.x, z: HOME.car.z, yaw: HOME.car.yaw };
 }
 
@@ -5221,6 +5178,256 @@ function hrPoker() {
 }
 
 /* =====================================================================================
+   7c-2. JAY'S GATED TOWNHOME COMMUNITY (Brandon) — modeled on Jay's own photos:
+         guard-gated entry off Parsons Ave (gatehouse on a palm-lined median, tan stucco walls with stone pillars),
+         hip-roofed two-story townhome buildings around a roundabout with parking courts, the community pool with
+         its cabana, and Jay's end unit: open-plan living room (gray sectional with lavender/pink pillows, white coffee
+         table with the DJ controller + laptop + headphones, gray shag rug, a yellow-cab city canvas on a gray-purple
+         accent wall, cube media console with the DJ software on the TV, purple LEDs, floor lamp, plant), dining table,
+         kitchen with a breakfast bar and wood cabinets; upstairs bedroom, bath and photo studio.
+         (The community name on the signs is fictional — no real address or name.)
+   ===================================================================================== */
+const STUCCO = '#d8c3a0', STONE = '#6e6156', SHINGLE = '#7b7772';
+const HOME_UNIT_X0 = 1310, HOME_UNIT_Z0 = 98;          // Jay's end unit (8 m wide × 18 m deep, front to the north)
+
+/** Four-sided hip roof over an axis-aligned rectangle (ridge along the long side; pyramid when square). */
+function hipRoof(x0, x1, z0, z1, y, rise, col, over = 0.55) {
+  const a = x0 - over, b = x1 + over, c = z0 - over, d = z1 + over, W = b - a, D = d - c, cx = (a + b) / 2, cz = (c + d) / 2;
+  const A = [a, y, c], B = [b, y, c], Cc = [b, y, d], Dd = [a, y, d];
+  const r0 = W >= D ? [a + D / 2, y + rise, cz] : [cx, y + rise, c + W / 2], r1 = W >= D ? [b - D / 2, y + rise, cz] : [cx, y + rise, d - W / 2];
+  const tris = W >= D ? [[A, B, r1], [A, r1, r0], [Cc, Dd, r0], [Cc, r0, r1], [Dd, A, r0], [B, Cc, r1]] : [[B, Cc, r1], [B, r1, r0], [Dd, A, r0], [Dd, r0, r1], [A, B, r0], [Cc, Dd, r1]];
+  const pos = [], uv = [];
+  for (let [p, q, r] of tris) {
+    const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, mx = (p[0] + q[0] + r[0]) / 3 - cx, mz = (p[2] + q[2] + r[2]) / 3 - cz;
+    if (ny < 0 || nx * mx + nz * mz < -1e-6) [q, r] = [r, q];                       // wind every face outward/up
+    for (const v of [p, q, r]) { pos.push(v[0], v[1], v[2]); uv.push(v[0] * 0.35, v[2] * 0.35 + v[1] * 0.35); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); batch('roof', tint(g, C(col)));
+  const f = gb('trim'), wc = C('#f4f1ea'); f.box(a, b, y - 0.24, y + 0.02, c, c + 0.06, wc); f.box(a, b, y - 0.24, y + 0.02, d - 0.06, d, wc); f.box(a, a + 0.06, y - 0.24, y + 0.02, c, d, wc); f.box(b - 0.06, b, y - 0.24, y + 0.02, c, d, wc);
+  gb('trim').box(a + 0.06, b - 0.06, y - 0.05, y, c + 0.06, d - 0.06, C('#e9e3d6'));   // soffit
+}
+/** A solid (non-enterable) townhome unit: stucco volume, white door + stoop, porch light, windows, floor band. */
+function townUnit(L, h = 6.4, ends = '') {
+  const W = L.W, D = L.D; L.box('paint', 0, W, 0, h, 0, D, C(STUCCO), 2, true);
+  L.box('paint', 0.8, 1.85, 0, 2.25, -0.06, 0, C('#f4f2ee')); L.box('trim', 0.66, 1.99, 2.25, 2.4, -0.1, 0, WHITE); for (const u of [0.66, 1.85]) L.box('trim', u, u + 0.14, 0, 2.25, -0.1, 0, WHITE);
+  L.flat('concrete', 0.5, 2.2, -1.5, 0, 0.07, C('#cfc8bb'), 3); { const [x, z] = L.P(2.15, -0.12); lantern(x, 2.0, z); }
+  windows(L, { u0: 2.4, u1: W - 0.5, rows: [0.9], hgt: 1.4, wid: 1.8, step: W - 2.9, lit: 0.45, sill: WHITE });
+  windows(L, { u0: 0.4, u1: W - 0.4, rows: [4.0], hgt: 1.35, wid: 1.2, step: (W - 0.8) / 2, lit: 0.5, sill: WHITE });
+  L.box('trim', -0.02, W + 0.02, 3.05, 3.22, -0.07, D + 0.07, C('#efe7d8'));
+  if (ends.includes('l')) windows(L, { u0: 4, u1: D - 4, rows: [4.0], hgt: 1.3, wid: 1.1, step: 6, lit: 0.4, sill: WHITE, w0: 0 });
+  BUILDINGS.push({ ...L.rect(0, W, 0, D), h: h + 2.5, kind: 'house' });
+}
+/** A 4-unit building (two hip roofs) along x; `front` 'n' or 's'; `jay` = index of the enterable unit (or -1). */
+function townBuilding(x0, z0, z1, front, jay = -1) {
+  const h = 6.4, n = 4, uw = 8;
+  for (let i = 0; i < n; i++) { if (i === jay) continue; const L = lot(x0 + i * uw, x0 + (i + 1) * uw, z0, z1, front); townUnit(L, h); }
+  for (const k of [0, 1]) hipRoof(x0 + k * 16, x0 + (k + 1) * 16, z0, z1, h, 2.7, SHINGLE);
+  for (let i = 1; i < n; i++) gb('trim').box(x0 + i * uw - 0.08, x0 + i * uw + 0.08, 0, h, z0 - 0.08, z1 + 0.08, C('#cdb894'));   // unit pilasters
+}
+
+/* ---------- canvases: the taxi-city canvas print and the DJ software on the TV ---------- */
+function homeMaterials() {
+  // yellow cab on a city street at dusk (the canvas print on the accent wall)
+  { const c = cnv(640, 420), x = c.getContext('2d'), r = mulberry32(318);
+    const sky = x.createLinearGradient(0, 0, 0, 260); sky.addColorStop(0, '#2a2140'); sky.addColorStop(0.55, '#c86a8a'); sky.addColorStop(1, '#f2b880'); x.fillStyle = sky; x.fillRect(0, 0, 640, 420);
+    for (let i = 0; i < 26; i++) { const bx = r() * 640, bw = 30 + r() * 60, bh = 120 + r() * 230, gray = 40 + r() * 40; x.fillStyle = `rgb(${gray},${gray - 4},${gray + 10})`; x.fillRect(bx, 300 - bh, bw, bh + 140);
+      for (let wy = 300 - bh + 8; wy < 290; wy += 11) for (let wx = bx + 4; wx < bx + bw - 6; wx += 9) if (r() < 0.55) { x.fillStyle = r() < 0.5 ? '#ffd98a' : '#ffefc4'; x.fillRect(wx, wy, 4, 6); } }
+    for (let i = 0; i < 9; i++) { x.strokeStyle = 'rgba(40,40,60,0.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(120 + i * 50, 40); x.lineTo(330, 250); x.stroke(); }   // bridge cables
+    const road = x.createLinearGradient(0, 290, 0, 420); road.addColorStop(0, '#3a3440'); road.addColorStop(1, '#1d1a22'); x.fillStyle = road; x.beginPath(); x.moveTo(250, 290); x.lineTo(400, 290); x.lineTo(640, 420); x.lineTo(0, 420); x.closePath(); x.fill();
+    for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(255,220,140,0.7)'; const t = i / 6; x.fillRect(320 - 4 + t * 10, 300 + t * t * 120, 6 + t * 10, 6 + t * 12); }
+    x.fillStyle = '#f2c230'; x.beginPath(); x.roundRect(40, 300, 250, 84, 18); x.fill(); x.fillStyle = '#f7d65a'; x.beginPath(); x.roundRect(80, 262, 160, 48, 14); x.fill();   // the cab
+    x.fillStyle = '#2a3a4a'; x.fillRect(96, 270, 60, 32); x.fillRect(164, 270, 62, 32); x.fillStyle = '#111'; for (const wx of [92, 238]) { x.beginPath(); x.arc(wx, 386, 24, 0, TAU); x.fill(); }
+    x.fillStyle = '#fff6c8'; x.fillRect(266, 318, 22, 14); x.fillStyle = '#111'; x.font = '900 20px Arial Black, Impact'; x.fillText('TAXI', 128, 360); x.fillStyle = '#ffffff'; x.fillRect(140, 250, 40, 14);
+    x.fillStyle = 'rgba(255,120,200,0.18)'; x.fillRect(0, 0, 640, 420);
+    MAT.homeArt = new THREE.MeshStandardMaterial({ map: texFrom(c, { clamp: true }), roughness: 0.75 }); }
+  // DJ software on the TV: two decks with waveforms, jog wheels, BPM, the library
+  { const c = cnv(768, 432), x = c.getContext('2d'); x.fillStyle = '#0d1014'; x.fillRect(0, 0, 768, 432);
+    const wave = (y, col, seed) => { const r = mulberry32(seed); x.fillStyle = col; for (let i = 0; i < 748; i += 2) { const a = 4 + Math.abs(Math.sin(i * 0.05 + seed)) * 18 * (0.4 + r()); x.fillRect(10 + i, y - a, 2, a * 2); } };
+    wave(34, '#ff5a2e', 3); wave(78, '#2ea8ff', 9); x.fillStyle = '#ffffff'; x.fillRect(384, 8, 2, 100);
+    for (const [cx, col, bpm, name] of [[150, '#ff5a2e', '128.00', 'DJ TILEO — Bay City Anthem'], [618, '#2ea8ff', '127.50', 'DJ TILEO — Ybor Nights (Edit)']]) {
+      x.strokeStyle = col; x.lineWidth = 6; x.beginPath(); x.arc(cx, 190, 58, 0, TAU); x.stroke(); x.strokeStyle = '#333a44'; x.lineWidth = 14; x.beginPath(); x.arc(cx, 190, 40, 0, TAU); x.stroke();
+      x.fillStyle = '#ffffff'; x.font = '700 15px Segoe UI, Arial'; x.textAlign = 'center'; x.fillText(name, cx, 120); x.font = '800 26px Segoe UI, Arial'; x.fillStyle = col; x.fillText(bpm, cx + (cx < 384 ? 140 : -140), 196); x.font = '600 12px Segoe UI, Arial'; x.fillStyle = '#9aa4b0'; x.fillText('BPM', cx + (cx < 384 ? 140 : -140), 214); }
+    x.fillStyle = '#1a1f26'; x.fillRect(300, 132, 168, 120); x.fillStyle = '#ff2d95'; for (let i = 0; i < 8; i++) x.fillRect(312 + (i % 4) * 38, 146 + Math.floor(i / 4) * 52, 30, 40);
+    x.fillStyle = '#151a20'; x.fillRect(0, 268, 768, 164); x.textAlign = 'left'; x.font = '600 13px Segoe UI, Arial';
+    ['Bay City Anthem · DJ TILEO · 128', 'Ybor Nights (Edit) · DJ TILEO · 127', 'Brandon Bounce · DJ TILEO · 100', 'Gasparilla Gold · DJ TILEO · 124', 'Causeway Sunset · DJ TILEO · 118', 'Hard Rock Night · DJ TILEO · 126', 'Dale Mabry Drive · DJ TILEO · 95'].forEach((t, i) => { x.fillStyle = i === 0 ? '#2a3442' : i % 2 ? '#171c22' : '#12161b'; x.fillRect(0, 276 + i * 22, 768, 21); x.fillStyle = i === 0 ? '#ffffff' : '#b8c2ce'; x.fillText(t, 14, 291 + i * 22); });
+    MAT.homeDJ = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: texFrom(c, { clamp: true }), emissiveIntensity: 1.1, roughness: 0.3 }); }
+}
+function homePlane(key, x, y, z, w, h, yaw) { const g = new THREE.PlaneGeometry(w, h); g.rotateY(yaw); g.translate(x, y, z); batch(key, g); }
+
+/* ---------- Jay's end unit ---------- */
+function buildJayUnit() {
+  const L = lot(HOME_UNIT_X0, HOME_UNIT_X0 + 8, HOME_UNIT_Z0, HOME_UNIT_Z0 + 18, 'n'), W = L.W, D = L.D, f2 = 3.2, h = 6.4, T = 0.35, TILE = C('#d9c7a6');
+  L.P = (u, w) => [L.x0 + u, L.z0 + w]; L.dir = (du, dw) => L.out + Math.atan2(-du, -dw);   // mirrored frame: +u runs east, so walking in the TV is on the right and the sofa/window wall (the end wall) on the left, as in the photo
+  shell(L, { h, T, key: 'paint', col: C(STUCCO), inCol: C('#efe9df'), floorKey: 'concrete', floorCol: TILE, ops: [{ u0: 0.75, u1: 1.85, type: 'door', top: 2.3, frame: '#ffffff' }, { u0: 3.0, u1: 6.6, type: 'glass', top: 2.2, sill: 0.9 }], parapet: false, cornice: false, roofRects: [[-0.1, W + 0.1, -0.1, D + 0.1]], ceil: '#f6f3ee' });
+  L.box('paint', W, W + 0.05, 0, h, 0, D, C(STUCCO));                                          // end-unit exterior skin (east)
+  L.box('trim', -0.02, W + 0.07, 3.05, 3.22, -0.07, D + 0.07, C('#efe7d8'));
+  windows(L, { u0: 0.4, u1: W - 0.4, rows: [4.0], hgt: 1.35, wid: 1.2, step: (W - 0.8) / 2, lit: 0.9, sill: WHITE });
+  { const [x, z] = L.P(2.15, -0.12); lantern(x, 2.0, z); paintSign('2', '#3a2a1a', '#f4f2ee', x + 0.0, 2.55, z, 0.28, 0.32, L.out, {}); }
+  L.flat('concrete', 0.5, 2.2, -1.5, 0, 0.16, C('#cfc8bb'), 3);
+  // east-side windows (living room + bedroom), outside panes
+  for (const [w0, w1, y0, y1] of [[5.0, 6.3, 0.9, 2.4], [2.0, 3.3, 4.0, 5.3], [12.5, 13.8, 4.0, 5.3]]) { L.box('winLit', W + 0.05, W + 0.08, y0, y1, w0, w1, WHITE); L.box('trim', W + 0.05, W + 0.14, y0 - 0.14, y0, w0 - 0.1, w1 + 0.1, WHITE); }
+  // floor tile joints
+  { const g = gb('trim'), jc = C('#a8977a'); for (let u = 0.95; u < W - 0.4; u += 0.5) { const [a, b, c, d] = L.aabb(u - 0.004, u + 0.004, T, D - T); g.box(a, b, 0.035, 0.038, c, d, jc); }
+    for (let w = 0.95; w < D - 0.4; w += 0.5) { const [a, b, c, d] = L.aabb(T, W - T, w - 0.004, w + 0.004); g.box(a, b, 0.035, 0.038, c, d, jc); } }
+  // ===== living room =====
+  L.box('paint', W - T - 0.02, W - T, 0, f2, T, 8.3, C('#56536a'));                         // gray-purple accent wall
+  { const [x, z] = L.P(W - T - 0.05, 2.7); L.box('paint', W - T - 0.06, W - T - 0.02, 1.38, 2.92, 1.4, 4.0, C('#1a1a1a')); homePlane('homeArt', x - 0.01, 2.15, z, 2.5, 1.45, L.dir(-1, 0)); }
+  { const g = gb('paint'), bc = C('#f8f8f6'); for (let y = 0.95; y < 2.38; y += 0.06) { const [a, b, c, d] = L.aabb(W - T - 0.07, W - T - 0.02, 5.0, 6.3); g.box(a, b, y, y + 0.035, c, d, bc); }
+    L.box('winLit', W - T - 0.01, W - T, 0.9, 2.4, 5.0, 6.3, WHITE); }
+  L.box('paint', 1.6, 6.6, 0.0, 0.03, 0.9, 6.7, C('#8f8a95'));                                  // gray shag rug
+  couch(L, 1.0, 6.05, 6.95, 0, '-u', '#4b4b54'); couch(L, 3.7, 6.35, 5.75, 0, '-w', '#4b4b54');     // L-shaped sectional
+  for (const [u0, u1, w0, w1, y0, y1, col] of [[7.0, 7.35, 1.2, 1.9, 0.45, 1.0, '#f2f0ff'], [6.95, 7.3, 2.1, 2.7, 0.45, 0.95, '#e6c8ff'], [6.95, 7.3, 3.0, 3.55, 0.45, 0.92, '#ffc0e0'], [4.0, 4.6, 5.95, 6.3, 0.45, 0.95, '#e6c8ff'], [5.0, 5.6, 5.95, 6.3, 0.45, 0.95, '#b23a4a'], [5.8, 6.3, 5.95, 6.3, 0.45, 0.92, '#8a5ab8']]) L.box('paint', u0, u1, y0, y1, w0, w1, C(col));
+  L.box('paint', 4.6, 6.2, 0.45, 0.6, 5.3, 5.95, C('#b23a4a'));                                  // red throw
+  // white coffee table with the DJ controller, laptop and headphones
+  { const top = 0.44; L.box('paint', 3.4, 4.2, top - 0.04, top, 1.8, 4.0, C('#e2e2e4')); for (const [u, w] of [[3.45, 1.85], [4.15, 1.85], [3.45, 3.95], [4.15, 3.95]]) L.box('paint', u - 0.04, u + 0.04, 0, top - 0.04, w - 0.04, w + 0.04, C('#f6f6f6'));
+    L.col(3.4, 4.2, 0, top, 1.8, 4.0, 1, 'table');
+    L.box('paint', 3.5, 4.1, top, top + 0.05, 2.15, 2.95, C('#16161a')); for (const w of [2.33, 2.77]) { const [x, z] = L.P(3.8, w); addStatic('metal', place(cyl(0.085, 0.085, 0.02, 20), x, top + 0.06, z), C('#c9ccd4')); }
+    L.box(nkey('#ff2d95'), 3.55, 3.62, top + 0.05, top + 0.06, 2.45, 2.65); L.box(nkey('#19d3ff'), 3.98, 4.05, top + 0.05, top + 0.06, 2.45, 2.65);
+    L.box('metal', 3.55, 4.05, top, top + 0.02, 3.05, 3.4, C('#c9ccd4')); { const [x, z] = L.P(3.6, 3.22); const g = new THREE.PlaneGeometry(0.34, 0.24); g.rotateY(L.dir(1, 0)); g.rotateZ(0); g.translate(x - 0.02, top + 0.14, z); batch('homeDJ', g); L.box('metal', 3.56, 3.58, top, top + 0.26, 3.05, 3.4, C('#c9ccd4')); }
+    { const [x, z] = L.P(3.75, 1.98); addStatic('paint', place(new THREE.TorusGeometry(0.09, 0.018, 6, 16, Math.PI), x, top + 0.02, z, Math.PI / 2, 0, 0), C('#111')); }
+    L.box('paint', 6.0, 6.45, 0, 0.52, 0.55, 0.95, C('#f4f4f4')); L.box('paint', 6.0, 6.45, 0.2, 0.42, 0.54, 0.56, C('#222'));   // the controller's box on the floor
+    const [sx, sz] = L.P(2.45, 2.9); HOME.danceSeat = addSeat('dance', sx, sz, L.dir(1, 0), 0, { label: 'Practice a Mix on the Controller & Dance 🎧', home: true }); }
+  // cube media console + TV with the DJ software + purple LEDs; tall black cube shelf
+  { L.box('paint', T, T + 0.4, 0, 0.78, 2.4, 5.4, C('#8c8682'), 2, true, 1); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const w0 = 2.5 + i * 0.73, y0 = 0.05 + j * 0.37; L.box('paint', T + 0.4, T + 0.41, y0, y0 + 0.32, w0, w0 + 0.65, C(i + j === 2 ? '#4a3a2a' : '#9b9590')); }
+    L.box('paint', T, T + 0.06, 1.0, 1.95, 2.55, 5.25, C('#0a0a0c')); { const [x, z] = L.P(T + 0.07, 3.9); homePlane('homeDJ', x, 1.475, z, 2.6, 0.88, L.dir(1, 0)); }
+    L.box(nkey('#6a2dbf'), T + 0.01, T + 0.03, 0.97, 0.99, 2.5, 5.3); L.box(nkey('#6a2dbf'), T + 0.01, T + 0.03, 1.96, 1.98, 2.5, 5.3);
+    L.box('paint', T, T + 0.42, 0, 1.65, 5.6, 6.4, C('#141416'), 2, true, 1); L.box(nkey('#7a3ad0'), T + 0.38, T + 0.42, 0.05, 1.6, 5.62, 5.64);
+    { const [x, z] = L.P(T + 0.2, 6.0); addStatic('paint', place(cyl(0.07, 0.06, 0.22, 10), x, 1.76, z), C('#d8d8e0')); addStatic('paint', place(new THREE.SphereGeometry(0.16, 10, 8), x, 1.98, z), C('#f2c230')); }
+    for (let i = 0; i < 6; i++) { const [x, z] = L.P(T + 0.43, 2.6 + i * 0.5); batch('bulb', place(new THREE.SphereGeometry(0.018, 6, 4), x, 0.86 + (i % 2) * 0.03, z)); } }
+  { const [x, z] = L.P(7.1, 6.95); addStatic('metal', place(cyl(0.015, 0.015, 1.7, 6), x, 0.85, z), C('#141414')); addStatic('paint', place(new THREE.ConeGeometry(0.22, 0.26, 14, 1, true), x, 1.75, z), C('#f4f2ec')); batch('bulb', place(new THREE.SphereGeometry(0.05, 8, 6), x, 1.68, z)); addCircle(x, z, 0.2, -1, 1.9, 1); }
+  { const [x, z] = L.P(6.2, 6.85); planter(x, z, 0, 0.8); }
+  { const [x, z] = L.P(4.6, 8.7); addStatic('metal', place(new THREE.SphereGeometry(0.26, 14, 10), x, 2.25, z, 0, 0, 0, 1, 1, 0.35), C('#d8d8f0')); addStatic('metal', place(cyl(0.004, 0.004, 1.45, 4), x, 1.3, z), C('#ffffff')); }   // balloon
+  // two white doors on the hallway wall (closet + powder room)
+  for (const [w0, w1] of [[8.9, 9.8], [10.3, 11.2]]) { L.box('paint', T, T + 0.04, 0, 2.1, w0, w1, C('#f6f6f4')); L.box('trim', T, T + 0.07, 2.1, 2.2, w0 - 0.08, w1 + 0.08, WHITE); const [x, z] = L.P(T + 0.07, w1 - 0.12); batch('bulb', place(new THREE.SphereGeometry(0.03, 6, 4), x, 1.0, z)); }
+  // ===== dining =====
+  { L.box('paint', 3.3, 5.3, 0.74, 0.79, 8.6, 9.8, C('#5a4030')); for (const [u, w] of [[3.4, 8.7], [5.2, 8.7], [3.4, 9.7], [5.2, 9.7]]) L.box('paint', u - 0.04, u + 0.04, 0, 0.74, w - 0.04, w + 0.04, C('#8d8d92')); L.col(3.3, 5.3, 0, 0.8, 8.6, 9.8, 1, 'table');
+    for (const [u, w, f] of [[3.8, 8.05, 1], [4.8, 8.05, 1], [3.8, 10.35, -1], [4.8, 10.35, -1]]) { L.box('paint', u - 0.22, u + 0.22, 0.44, 0.49, w - 0.22, w + 0.22, C('#8d8d92')); L.box('paint', u - 0.22, u + 0.22, 0.49, 1.15, w - f * 0.22 - 0.03, w - f * 0.22 + 0.03, C('#8d8d92'));
+      const [x, z] = L.P(u, w); addSeat('cafe', x, z, L.dir(0, f), 0.45, { label: 'Sit at the Dining Table' }); } }
+  // ===== kitchen: breakfast bar, wood cabinets, stove + microwave, black fridge, sink =====
+  bar(L, { along: 'u', s0: 2.9, s1: W - T - 0.05, c: 12.1, side: -1, item: 'homemeal', body: '#6a4a2c', top: '#3b3632', label: 'Cook & Eat Dinner (free)', staff: false, bottles: false, back: false });
+  { const cab = C('#8a5a32'), ctop = C('#3b3632'); L.box('paint', W - T - 0.62, W - T, 0, 0.88, 12.9, 16.3, cab, 2, true, 1); L.box('paint', W - T - 0.66, W - T, 0.88, 0.92, 12.9, 16.3, ctop); L.box('paint', W - T - 0.36, W - T, 1.45, 2.3, 12.9, 14.1, cab); L.box('paint', W - T - 0.36, W - T, 1.45, 2.3, 15.0, 16.3, cab); L.box('paint', W - T - 0.36, W - T, 1.85, 2.3, 14.1, 15.0, cab);
+    L.box('paint', 5.55, W - T - 0.8, 0, 0.88, D - T - 0.62, D - T, cab, 2, true, 1); L.box('paint', 5.55, W - T - 0.8, 0.88, 0.92, D - T - 0.66, D - T, ctop);
+    L.box('metal', W - T - 0.62, W - T - 0.02, 0.92, 0.95, 14.2, 14.9, C('#1a1a1a')); L.box('metal', W - T - 0.38, W - T, 1.45, 1.8, 14.2, 14.9, C('#1d1d20'));
+    L.box('metal', W - T - 0.5, W - T - 0.1, 0.9, 0.93, 13.1, 13.7, C('#b8bec6')); const [wx, wz] = L.P(W - T - 0.6, 13.4); INTERACT.push({ x: wx, y: 1, z: wz, r: 1.3, kind: 'home', label: 'Drink a Glass of Water', act: () => lifeAct('water') });
+    L.box('metal', W - T - 0.78, W - T, 0, 1.85, 16.4, D - T, C('#141416'), 2, true, 1); const [fx, fz] = L.P(W - T - 1.1, 16.9); INTERACT.push({ x: fx, y: 1, z: fz, r: 1.4, kind: 'home', label: 'Pre-Game Shots (+Buzz, +Mood)', act: () => lifeAct('pregame') });
+    for (let k = 0; k < 4; k++) { const [x, z] = L.P(3.2 + k * 0.25, 12.1); addStatic('paint', place(new THREE.SphereGeometry(0.05, 6, 4), x, 1.12, z), C(['#f2c230', '#ff6a3a', '#7ac943', '#f2c230'][k])); } }
+  // back wall: sliding door behind burgundy curtains
+  L.box('storeGlass', 1.6, 5.2, 0.05, 2.3, D - T - 0.02, D - T, WHITE); for (const [u0, u1] of [[1.4, 2.6], [4.2, 5.4]]) for (let u = u0; u < u1 - 0.01; u += 0.2) L.box('paint', u, u + 0.2, 0.05, 2.45, D - T - 0.16 + ((u - u0) / 0.2 % 2 < 1 ? 0 : 0.04), D - T - 0.08, C('#6a0f1e'));
+  L.box('metal', 1.3, 5.5, 2.45, 2.5, D - T - 0.14, D - T - 0.1, C('#2a2a2a'));
+  // recessed ceiling lights
+  for (const [u, w] of [[4, 2.5], [4, 6.5], [4, 9.5], [4.5, 13.5], [4.5, 16]]) { const [x, z] = L.P(u, w); batch('bulb', place(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12), x, f2 - 0.36, z)); }
+  // stairs up from the kitchen (rising toward the front) + upstairs floor
+  stairs(L, T, 1.45, D - T - 0.75, 12.0, 0, f2, 'w', 'wood', C('#7a5a3a')); rail(L, 1.45, 1.5, 12.0, D - T - 0.75, f2, 'iron', 1.0);
+  for (const r of rectHoles([T, W - T, T, D - T], [[T, 1.45, 12.0, D - T - 0.75]])) slab(L, r[0], r[1], r[2], r[3], f2, 'wood', C('#a07a50'), 0.3);
+  rail(L, T, 1.45, D - T - 0.78, D - T - 0.73, f2, 'iron', 1.0);
+  for (const r of rectHoles([T, W - T, T, D - T], [[T, 1.45, 12.0, D - T - 0.75]])) L.box('paint', r[0], r[1], f2 - 0.32, f2 - 0.3, r[2], r[3], C('#cfc9c0'));   // painted ceiling under the upstairs floor
+  const R1 = room(L, { id: 'home', name: 'Jay’s Townhome', y0: -0.5, y1: f2 - 0.2, ceil: f2 - 0.35, light: ['#fff1d6', '#cdb0ff'], lights: [[0.5, 0.2], [0.5, 0.5], [0.5, 0.85]], lh: 2.15 }); R1.lightK = 0.5;
+  // ===== upstairs: bedroom (front), bath, studio (back) =====
+  const y2 = f2, wall = (u0, u1, w0, w1, y0 = y2, y1 = h - 0.35) => L.box('paint', u0, u1, y0, y1, w0, w1, C('#efe9df'), 2, true);
+  wall(T, 0.6, 8.2, 8.34); wall(1.6, W - T, 8.2, 8.34); wall(0.6, 1.6, 8.2, 8.34, y2 + 2.2);           // bedroom wall + doorway
+  wall(2.6, 2.74, 8.34, 10.4); wall(2.6, 2.74, 11.4, 12.0); wall(2.6, 2.74, 10.4, 11.4, y2 + 2.2); wall(2.6, W - T, 12.0, 12.14);   // bathroom
+  { L.box('paint', 3.6, W - T - 0.05, y2, y2 + 0.5, 1.2, 3.4, C('#e8e4ee'), 2, true, 1); L.box('paint', 3.6, W - T - 0.05, y2 + 0.5, y2 + 0.68, 1.2, 3.4, C('#7a5ab0')); L.box('paint', W - T - 0.12, W - T - 0.02, y2, y2 + 1.3, 1.0, 3.6, C('#3a3442'));
+    for (const w of [0.65, 3.95]) L.box('paint', W - T - 0.5, W - T - 0.05, y2, y2 + 0.55, w - 0.25, w + 0.25, C('#3a3442')); L.box(nkey('#9a4dff'), W - T - 0.1, W - T - 0.08, y2 + 1.28, y2 + 1.31, 1.0, 3.6);
+    const [x, z] = L.P(5.4, 2.3); INTERACT.push({ x, y: y2 + 1, z, r: 1.8, kind: 'home', label: 'Sleep — End the Night 🌙', act: () => lifeAct('sleep') }); }
+  { L.box('wood', 3.2, 6.6, y2, y2 + 2.3, 7.55, 8.2, C('#6a4a30'), 2, true, 1); const [x, z] = L.P(4.9, 6.9); INTERACT.push({ x, y: y2 + 1, z, r: 1.6, kind: 'home', label: 'Wardrobe — Pick Tonight’s Fit', act: () => openWardrobe() }); }
+  L.box('paint', 1.0, 3.2, y2, y2 + 0.02, 3.0, 6.2, C('#8f8a95'));
+  { L.box('storeGlass', 5.6, 5.65, y2, y2 + 2.2, 8.34, 10.0, WHITE); L.box('metal', 5.65, W - T, y2, y2 + 0.08, 8.34, 10.0, C('#cfd8dc')); const [x, z] = L.P(6.6, 9.2); INTERACT.push({ x, y: y2 + 1, z, r: 1.5, kind: 'home', label: 'Take a Shower 🚿', act: () => lifeAct('shower') });
+    L.box('paint', 3.0, 4.8, y2, y2 + 0.85, 11.45, 12.0, C('#f4f4f4'), 2, true, 1); L.box('metal', 3.1, 4.7, y2 + 1.15, y2 + 2.15, 11.98, 12.0, C('#cfe8ff')); const [gx, gz] = L.P(3.9, 11.0); INTERACT.push({ x: gx, y: y2 + 1, z: gz, r: 1.4, kind: 'home', label: 'Groom: Brush · Cologne · Line-Up ✨', act: () => lifeAct('groom') }); }
+  { L.box('wood', 2.6, W - T, y2, y2 + 0.76, D - T - 0.7, D - T, C('#2a2a2e'), 2, true, 1); const [x, z] = L.P(5.4, D - T - 0.05); tv(x, y2 + 1.35, z, 1.5, 0.85, L.dir(0, -1)); const [x2, z2] = L.P(3.6, D - T - 0.05); tv(x2, y2 + 1.3, z2, 0.9, 0.6, L.dir(0, -1));
+    L.box(nkey('#9a4dff'), 2.6, W - T, y2 + 0.76, y2 + 0.78, D - T - 0.72, D - T - 0.7); const [ix, iz] = L.P(4.8, 15.6); INTERACT.push({ x: ix, y: y2 + 1, z: iz, r: 1.6, kind: 'home', label: 'Workstation: Edit Shoots · Bookings 💻', act: () => lifeAct('workstation') }); }
+  const R2 = room(L, { id: 'home2', name: 'Jay’s Townhome — Upstairs', y0: f2 - 0.2, y1: h, ceil: h - 0.4, light: ['#fff1d6', '#cdb0ff'], lights: [[0.5, 0.25], [0.5, 0.75]], lh: f2 + 2.3 }); R2.lightK = 0.6;
+  BUILDINGS.push({ ...L.rect(0, W, 0, D), h: h + 2.5, kind: 'house' });
+  const [hx, hz] = L.P(2.2, 7.2); HOME.spawn = { x: hx, z: hz, yaw: L.dir(0, -1) }; const [dx, dz] = L.P(1.3, -2.2); HOME.door = { x: dx, z: dz, yaw: L.dir(0, 1) };
+  venue({ id: 'home', name: 'Jay’s Townhome (Home)', addr: 'Lakeview Village · Brandon (gated)', cat: 'home', icon: '🏠', color: '#ffd166', rect: L.rect(0, W, 0, D), h: 9, door: HOME.door, blurb: 'Pre-game hub: practice on the controller, shower, groom, wardrobe, pre-game, workstation, sleep.' });
+}
+
+/* ---------- the community ---------- */
+function buildCommunity() {
+  homeMaterials();
+  const X0 = 1211.5, X1 = 1338.5, Z0 = 11.5, Z1 = 138.5, GZ0 = 59.5, GZ1 = 76.5, asph = gb('asphalt'), mk = gb('marking');
+  // perimeter: tan stucco wall with stone pillars, open at the gate
+  const wallSeg = (ax, az, bx, bz) => { const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 7)), alongX = Math.abs(bx - ax) > Math.abs(bz - az);
+    if (alongX) { gb('paint').box(Math.min(ax, bx), Math.max(ax, bx), 0, 1.9, az - 0.18, az + 0.18, C(STUCCO)); addBox(Math.min(ax, bx), Math.max(ax, bx), az - 0.25, az + 0.25, -1, 2.2, 7, 'wall'); }
+    else { gb('paint').box(ax - 0.18, ax + 0.18, 0, 1.9, Math.min(az, bz), Math.max(az, bz), C(STUCCO)); addBox(ax - 0.25, ax + 0.25, Math.min(az, bz), Math.max(az, bz), -1, 2.2, 7, 'wall'); }
+    gb('trim').box(alongX ? Math.min(ax, bx) : ax - 0.24, alongX ? Math.max(ax, bx) : ax + 0.24, 1.9, 1.98, alongX ? az - 0.24 : Math.min(az, bz), alongX ? az + 0.24 : Math.max(az, bz), C('#e8dcc4'));
+    for (let i = 0; i <= n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; gb('concrete').box(x - 0.38, x + 0.38, 0, 2.25, z - 0.38, z + 0.38, C(STONE), 2); gb('trim').box(x - 0.46, x + 0.46, 2.25, 2.38, z - 0.46, z + 0.46, C('#d9cdb6')); } };
+  wallSeg(X0, Z0, X1, Z0); wallSeg(X1, Z0, X1, Z1); wallSeg(X1, Z1, X0, Z1); wallSeg(X0, Z1, X0, GZ1 + 4); wallSeg(X0, GZ0 - 4, X0, Z0);
+  // entrance monuments (stone + stucco) with the community sign, hedges and palms
+  for (const [z0, z1] of [[GZ0 - 4.5, GZ0 - 0.6], [GZ1 + 0.6, GZ1 + 4.5]]) { gb('concrete').box(X0 - 0.6, X0 + 0.6, 0, 0.75, z0, z1, C(STONE), 2); gb('paint').box(X0 - 0.5, X0 + 0.5, 0.75, 2.3, z0 + 0.1, z1 - 0.1, C(STUCCO)); gb('concrete').box(X0 - 0.62, X0 + 0.62, 2.3, 2.45, z0 - 0.05, z1 + 0.05, C('#d9cdb6'), 2);
+    for (const z of [z0, z1]) gb('concrete').box(X0 - 0.55, X0 + 0.55, 0, 2.7, z - 0.4, z + 0.4, C(STONE), 2); addBox(X0 - 0.7, X0 + 0.7, z0 - 0.4, z1 + 0.4, -1, 2.8, 7, 'wall'); }
+  paintSign('LAKEVIEW VILLAGE', '#5a4a3a', '#efe4cc', X0 - 0.55, 1.65, GZ1 + 2.55, 2.9, 0.5, -Math.PI / 2, { serif: true, sub: 'A GATED COMMUNITY', subColor: '#6e6156', back: '#efe4cc' });
+  for (const z of [GZ0 - 7, GZ1 + 7]) { addPalm(X0 - 2.2, z, 1.0); addPalm(X0 + 3, z + (z < 68 ? -3 : 3), 0.95); }
+  for (const [z0, z1] of [[Z0 + 2, GZ0 - 5], [GZ1 + 5, Z1 - 2]]) gb('paint').box(X0 + 0.4, X0 + 1.4, 0, 0.9, z0, z1, C('#3f6a2a'));
+  // entry drive: two lanes around a palm median with the gatehouse
+  asph.flat(1206.5, 1262, GZ0, GZ1, 0.03, WHITE, 12);
+  const MZ0 = 65, MZ1 = 71, MX0 = 1215, MX1 = 1256;
+  gb('concrete').box(MX0, MX1, 0, 0.16, MZ0, MZ1, C('#d6d0c4'), 3); grassPatch(MX0 + 0.25, MX1 - 0.25, MZ0 + 0.25, MZ1 - 0.25); addBox(MX0, MX1, MZ0, MZ1, -1, 1.2, 2, 'median');
+  for (const x of [1218, 1223, 1250, 1254]) addPalm(x, 68, 1.0); for (const x of [1220.5, 1226, 1247.5, 1252]) addStatic('paint', place(new THREE.SphereGeometry(0.9, 8, 6), x, 0.6, 68, 0, 0, 0, 1.3, 0.7, 1.0), C('#3f6a2a'));
+  for (let x = 1209; x < 1260; x += 3.2) for (const z of [GZ0 + 0.2, GZ1 - 0.2]) mk.flat(x, x + 1.8, z - 0.06, z + 0.06, 0.045, C('#f4f4f0'));
+  mk.flat(1258, 1258.5, MZ1 + 0.3, GZ1 - 0.3, 0.045, C('#f4f4f0'));
+  { // gatehouse: stucco booth with white trim, windows to both lanes, a hip roof over columns
+    const x0 = 1235, x1 = 1241, z0 = 65.6, z1 = 70.4, hgt = 3.0;
+    gb('paint').box(x0, x1, 0, hgt, z0, z1, C('#e9dcc2'), 2); addBox(x0, x1, z0, z1, -1, hgt, 7, 'gatehouse'); gb('trim').box(x0 - 0.05, x1 + 0.05, 0, 0.5, z0 - 0.05, z1 + 0.05, C('#cdbd9f'));
+    for (const z of [z0 - 0.02, z1 + 0.02]) { gb('winLit').box(x0 + 0.8, x1 - 0.8, 1.0, 2.3, z - 0.02, z + 0.02, WHITE); gb('trim').box(x0 + 0.65, x1 - 0.65, 0.9, 1.0, z - 0.08, z + 0.08, WHITE); }
+    gb('paint').box(x1 - 0.02, x1 + 0.02, 0, 2.3, 67.4, 68.6, C('#f4f2ee'));
+    for (const [cx, cz] of [[x0 - 1.2, 63.9], [x1 + 1.2, 63.9], [x0 - 1.2, 72.1], [x1 + 1.2, 72.1]]) { addStatic('paint', place(cyl(0.16, 0.18, hgt, 10), cx, hgt / 2, cz), C('#f4f2ee')); addCircle(cx, cz, 0.22, -1, hgt, 7, 'column'); }
+    hipRoof(x0 - 1.2, x1 + 1.2, 63.9, 72.1, hgt, 1.7, '#8a7f74', 0.45); lantern(x0 - 0.1, 2.3, 68);
+    // boom gates (raised) + call box
+    for (const z of [GZ0 + 0.6, GZ1 - 0.6]) { addStatic('metal', place(box(0.32, 1.1, 0.32), 1244.5, 0.55, z), C('#e9e9e9')); addCircle(1244.5, z, 0.25, -1, 1.2, 7); const arm = new THREE.BoxGeometry(0.09, 0.09, 4.6); arm.translate(0, 0, (z < 68 ? 1 : -1) * 2.3); arm.rotateX((z < 68 ? -1 : 1) * 1.25); arm.translate(1244.5, 1.15, z); batch('paint', tint(arm, C('#d8262e')));
+      for (let k = 0; k < 4; k++) { const st = new THREE.BoxGeometry(0.1, 0.1, 0.5); st.translate(0, 0, (z < 68 ? 1 : -1) * (0.6 + k * 1.1)); st.rotateX((z < 68 ? -1 : 1) * 1.25); st.translate(1244.5, 1.15, z); batch('paint', tint(st, C('#ffffff'))); } }
+    addStatic('metal', place(box(0.3, 1.3, 0.25), 1229, 0.81, MZ1 - 0.45), C('#2a2a2a'));
+    paintSign('RESIDENTS →', '#ffffff', '#1f4a3a', 1224, 2.0, GZ1 + 0.9, 1.6, 0.4, -Math.PI / 2, { back: '#1f4a3a' }); paintSign('VISITORS STOP AT GATE', '#ffffff', '#8a1a1a', 1224, 1.55, GZ1 + 0.9, 1.6, 0.32, -Math.PI / 2, { back: '#8a1a1a' });
+    addStatic('metal', place(cyl(0.04, 0.04, 1.6, 6), 1224, 0.8, GZ1 + 0.95), C('#888')); addCircle(1224, GZ1 + 0.95, 0.1, -1, 2.2, 3);
+  }
+  for (const [x, z, ry] of [[1214, GZ0 - 1.5, Math.PI / 2], [1214, GZ1 + 1.5, Math.PI / 2], [1258, GZ0 - 1.2, -Math.PI / 2]]) addLamp('post', x, z, ry, 0, 1.25);
+  // roundabout with a palm island, parking courts north and south
+  const RX = 1268, RZ = 66; { const g = new THREE.CircleGeometry(11.5, 40); g.rotateX(-Math.PI / 2); g.translate(RX, 0.045, RZ); batch('asphalt', tint(g, WHITE));
+    addStatic('concrete', place(cyl(5.2, 5.2, 0.16, 32), RX, 0.08, RZ), C('#d6d0c4')); const gi = new THREE.CircleGeometry(4.95, 28); gi.rotateX(-Math.PI / 2); gi.translate(RX, 0.17, RZ); batch('grass', tint(gi, WHITE)); addCircle(RX, RZ, 5.2, -1, 1.2, 2, 'island');
+    for (let i = 0; i < 3; i++) addPalm(RX + Math.cos(i * 2.1) * 2.4, RZ + Math.sin(i * 2.1) * 2.4, 1.05); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; addStatic('paint', place(new THREE.SphereGeometry(0.55, 7, 5), RX + Math.cos(a) * 4.2, 0.5, RZ + Math.sin(a) * 4.2, 0, 0, 0, 1, 0.65, 1), C(i % 2 ? '#4f7a32' : '#c8508a')); } }
+  asph.flat(1214, 1336, 41, 54.6, 0.03, WHITE, 12); asph.flat(1262, 1274, 54.6, 57, 0.03, WHITE, 12);                 // north court (+ link)
+  asph.flat(1262, 1274, 75, 82, 0.03, WHITE, 12); asph.flat(1240, 1324, 82, 96, 0.03, WHITE, 12);                     // south court (+ link)
+  gb('concrete').box(1240, 1324, 0, 0.14, 96, 98, C('#d6d2c8'), 3); gb('concrete').box(1214, 1336, 0, 0.14, 36, 41, C('#d6d2c8'), 3);   // sidewalks
+  for (let x = 1262.4; x < 1323; x += 2.8) mk.flat(x - 0.06, x + 0.06, 88.4, 95.6, 0.045, C('#f4f4f0'));
+  for (let x = 1215; x < 1336; x += 2.8) if (x < 1258 || x > 1278) mk.flat(x - 0.06, x + 0.06, 41.4, 48.6, 0.045, C('#f4f4f0'));
+  for (let k = 0; k < 6; k++) mk.flat(1264 + k * 1.6, 1264.8 + k * 1.6, 96.1, 97.9, 0.16, C('#f4f4f0'));             // crosswalk to the pool/sidewalk
+  // parked residents' cars (free spaces) — leaving Jay's stall open
+  HOME.car = { x: 1314.2, z: 92.2, yaw: Math.PI };
+  for (let x = 1263.8; x < 1322; x += 2.8) if (Math.abs(x - HOME.car.x) > 1) addSpot(x, 92.2, 0, 'home', 'free', 0);
+  for (let x = 1216.4; x < 1335; x += 2.8) if (x < 1257 || x > 1279) addSpot(x, 45, Math.PI, 'home', 'free', 0);
+  // the buildings
+  townBuilding(1222, 18, 36, 's'); townBuilding(1286, 18, 36, 's'); townBuilding(1286, 98, 116, 'n', 3); buildJayUnit();
+  // community pool: notched pool, coping, sun deck, loungers + umbrellas, cabana, fence
+  { const D0x = 1240, D1x = 1281, D0z = 99, D1z = 131;
+    gb('concrete').box(D0x, D1x, 0, 0.1, D0z, D1z, C('#e7dcc6'), 4);
+    const P0x = 1248, P1x = 1268, P0z = 110, P1z = 120, n = 1.6, water = [[P0x + n, P1x - n, P0z, P1z], [P0x, P0x + n, P0z + n, P1z - n], [P1x - n, P1x, P0z + n, P1z - n]];
+    for (const [a, b, c, d] of water) { const g = new THREE.PlaneGeometry(b - a, d - c); g.rotateX(-Math.PI / 2); g.translate((a + b) / 2, 0.11, (c + d) / 2); scene.add(new THREE.Mesh(g, MAT.poolWater)); addBox(a, b, c, d, -1, 0.6, 1, 'pool'); }
+    const cop = (a, b, c, d) => gb('concrete').box(a, b, 0.1, 0.2, c, d, C('#f4efe4'), 3), cw = 0.4;
+    cop(P0x + n - cw, P1x - n + cw, P0z - cw, P0z); cop(P0x + n - cw, P1x - n + cw, P1z, P1z + cw); cop(P0x - cw, P0x, P0z + n - cw, P1z - n + cw); cop(P1x, P1x + cw, P0z + n - cw, P1z - n + cw);
+    cop(P0x - cw, P0x + n, P0z + n - cw, P0z + n); cop(P0x - cw, P0x + n, P1z - n, P1z - n + cw); cop(P1x - n, P1x + cw, P0z + n - cw, P0z + n); cop(P1x - n, P1x + cw, P1z - n, P1z - n + cw);
+    cop(P0x + n - cw, P0x + n, P0z - cw, P0z + n); cop(P0x + n - cw, P0x + n, P1z - n, P1z + cw); cop(P1x - n, P1x - n + cw, P0z - cw, P0z + n); cop(P1x - n, P1x - n + cw, P1z - n, P1z + cw);
+    for (let i = 0; i < 7; i++) { const x = 1249 + i * 2.8; for (const [z, yaw] of [[104.5, Math.PI], [125.5, 0]]) { batch('trim', place(loungerGeometry(), x, 0.1, z, 0, yaw)); addSeat('lounger', x, z, yaw, 0.5, { label: 'Lie on a Pool Lounger' }); } }
+    for (const x of [1251.8, 1262.8]) for (const z of [103.5, 126.5]) umbrella(x, z, 0.1, '#2a7aa8');
+    paintSign('POOL · DAWN TO DUSK · NO LIFEGUARD ON DUTY', '#1f3a5a', '#f4f0e6', 1258, 1.3, 99.3, 4.6, 0.4, Math.PI, { back: '#f4f0e6' });
+    // cabana / pool house
+    { const x0 = 1271, x1 = 1279, z0 = 103, z1 = 111; gb('paint').box(x0, x1, 0, 3.0, z0, z1, C(STUCCO), 2); addBox(x0, x1, z0, z1, -1, 3, 7, 'cabana'); hipRoof(x0, x1, z0, z1, 3.0, 2.2, SHINGLE, 0.6);
+      gb('paint').box(x0 - 0.04, x0, 0, 2.2, 106.4, 107.6, C('#f4f2ee')); gb('winLit').box(x0 - 0.04, x0, 1.1, 2.0, 104, 105.4, WHITE); gb('winLit').box(x0 - 0.04, x0, 1.1, 2.0, 108.6, 110, WHITE); }
+    // aluminum pool fence with a gate opening toward the parking court
+    for (const [ax, az, bx, bz, gaps] of [[D0x, D0z, D1x, D0z, [[1263, 1269]]], [D1x, D0z, D1x, D1z, []], [D1x, D1z, D0x, D1z, []], [D0x, D1z, D0x, D0z, []]]) railing(ax, az, bx, bz, gaps.map(([a, b]) => [a - D0x, b - D0x]), { color: '#1b1b1b' });
+    for (const [x, z] of [[1243, 102], [1243, 128], [1277, 128], [1278.5, 114]]) addPalm(x, z, 0.95);
+  }
+  // lawns, hedges, palms
+  for (const [a, b, c, d] of [[1212, 1338, 12, 17.4], [1254, 1284.5, 17.4, 36], [1319.6, 1338, 12, 36], [1212, 1220.4, 12, 36], [1212, 1261.5, 54.8, GZ0 - 0.2], [1274.5, 1338, 54.8, 82], [1212, 1239.6, GZ1 + 0.2, 138], [1239.6, 1262, GZ1 + 0.2, 82], [1324.2, 1338, 82, 138], [1240, 1324, 131, 138], [1281, 1285.6, 98, 131], [1285.6, 1324.2, 116.6, 131], [1318.1, 1324.2, 98, 116.6]]) grassPatch(a, b, c, d);
+  for (const [x, z] of [[1258, 28], [1270, 22], [1282, 30], [1325, 22], [1332, 30], [1216, 22], [1280, 60], [1300, 58], [1325, 60], [1336, 76], [1330, 90], [1330, 110], [1330, 128], [1300, 126], [1290, 124], [1220, 92], [1226, 110], [1222, 128], [1232, 84], [1252, 79]]) addPalm(x, z, 0.9);
+  // mail kiosk + dog station by the north court
+  { gb('paint').box(1262, 1266, 0, 1.6, 37, 39.6, C('#b9a888'), 2); hipRoof(1262, 1266, 37, 39.6, 2.3, 0.9, SHINGLE, 0.35); for (const [cx, cz] of [[1262, 37], [1266, 37], [1262, 39.6], [1266, 39.6]]) addStatic('paint', place(cyl(0.08, 0.08, 2.3, 6), cx, 1.15, cz), C('#f4f2ee'));
+    addBox(1262, 1266, 37, 39.6, -1, 2.3, 7, 'kiosk'); paintSign('MAIL', '#ffffff', '#1f3a5a', 1264, 1.95, 39.65, 1.0, 0.3, 0, { back: '#1f3a5a' }); }
+  // Waymo pickup outside the gate on Parsons, and the in-gate route a ride takes to Jay's door
+  paintSign('WAYMO PICKUP', '#ffffff', '#1f6fe0', 1209.6, 1.9, GZ1 + 6.2, 1.8, 0.6, -Math.PI / 2, { back: '#1f6fe0' }); addStatic('metal', place(cyl(0.04, 0.04, 1.6, 6), 1209.7, 0.8, GZ1 + 6.2), C('#888')); addCircle(1209.7, GZ1 + 6.2, 0.1, -1, 2.2, 3);
+  HOME.via = [{ x: 1204, z: 74, exact: true }, { x: 1212, z: 73.8, exact: true }, { x: 1240, z: 73.8, exact: true }, { x: 1256, z: 73.6, exact: true }, { x: 1262.5, z: 77.5, exact: true }, { x: 1268, z: 84.5, exact: true }, { x: 1290, z: 85, exact: true }, { x: 1308, z: 85, exact: true }];
+}
+
+/* =====================================================================================
    8. HUMANOIDS — procedural skinned rigs (one draw call per character), outfits, animation
    ===================================================================================== */
 const HMAT = {};
@@ -5487,7 +5694,7 @@ function animateHumanoid(h, dt, onStep) {
 }
 
 /* =====================================================================================
-   9. PLAYER — Jay "DJ TILEO" McArthur
+   9. PLAYER — Jay aka "DJ TILEO"
    ===================================================================================== */
 const player = {
   pos: new THREE.Vector3(SPOTS.spawn.x, 0, SPOTS.spawn.z), vel: new THREE.Vector3(), yaw: SPOTS.spawn.yaw, mode: 'foot', onGround: true,
@@ -5637,7 +5844,7 @@ const LINES = {
   beach: ['Water’s perfect today.', 'Did you see the dolphins by the pier?', 'Reapply that sunscreen, Jay!', 'Pool party at The Hollander later?'],
   dancer: ['THIS BEAT THOUGH!', 'Drop the bass, TILEO!', 'Turn it up!', 'Best night ever!'],
   performer: ['Tips appreciated, superstar!', 'Wanna jam, TILEO?'],
-  model: ['Ready when you are, Ja-Rell!', 'Golden hour is my angle.', 'Make sure you get the car in frame!'],
+  model: ['Ready when you are, Jay!', 'Golden hour is my angle.', 'Make sure you get the car in frame!'],
   showgirl: ['Hey DJ TILEO! Here for the show?', 'Tip the stage, superstar!', 'You spinning here tonight, Jay?', 'Your last mix is on my playlist!', 'VIP booth’s open, baby.']
 };
 const NPC_COLORS = ['#e63946', '#f4a261', '#2a9d8f', '#264653', '#e9c46a', '#8338ec', '#ff006e', '#3a86ff', '#fb5607', '#06d6a0', '#ffffff', '#111111', '#7f5539', '#ffb4a2', '#9d4edd', '#00b4d8'];
@@ -5835,6 +6042,7 @@ function peoplePrepare(gltf, file) {
   const scene = gltf.scene || gltf.scenes[0]; const skinned = []; let rbExtras = null;
   scene.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); if (o.userData && o.userData.rb) rbExtras = o.userData.rb; });
   if (!skinned.length) throw new Error('no skinned mesh in ' + file);
+  for (const m of skinned) if (m.material && m.material.name === 'hair') peopleFixHair(m);
   const bones = skinned[0].skeleton.bones, n = bones.length, idx = {};
   bones.forEach((b, i) => { idx[rbKey(b.name)] = i; });
   for (const k of Object.keys(RB_SRC)) if (idx[k] === undefined) throw new Error(`${file}: no ${k} bone`);
@@ -6150,6 +6358,27 @@ function peopleHeels(h) {
     ? new THREE.MeshStandardMaterial({ color: 0xe6eef5, transparent: true, opacity: 0.5, roughness: 0.04, metalness: 0.1, side: THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ color: new THREE.Color(t.heels), roughness: 0.2, metalness: 0.2, side: THREE.DoubleSide });
   for (const side of [1, -1]) { const fi = t.idx[side > 0 ? 'lfoot' : 'rfoot']; if (fi === undefined) continue; peopleAttachRest(R, fi, new THREE.Mesh(peopleShoeGeo(t, side), mat)); }
+}
+
+/**
+ * Hair cards from the Rocketbox FBX have some normals pointing against their triangle's winding; with double-sided
+ * lighting those cards get N·V ≈ 0 and catch full-strength Fresnel reflections (white streaks in the hair).
+ * Rebuild the hair's normals from its own triangles — on a private copy, because body/head/hair share one vertex
+ * buffer — and keep the hair matte.
+ */
+function peopleFixHair(m) { try { peopleFixHairNormals(m); } catch (e) { console.warn('[people] hair normals', e); } const mt = m.material; mt.roughness = 1; mt.metalness = 0; mt.envMapIntensity = 0.45; mt.needsUpdate = true; }
+function peopleFixHairNormals(m) {
+  const g = m.geometry, P = g.attributes.position, I = g.index, N0 = g.attributes.normal; if (!P || !I || !N0) return;
+  const na = new Float32Array(N0.count * 3); for (let i = 0; i < N0.count; i++) { na[i * 3] = N0.getX(i); na[i * 3 + 1] = N0.getY(i); na[i * 3 + 2] = N0.getZ(i); }
+  const N = new THREE.BufferAttribute(na, 3), acc = new Float32Array(P.count * 3), used = new Uint8Array(P.count);
+  for (let k = 0; k + 2 < I.count; k += 3) {
+    const i0 = I.getX(k), i1 = I.getX(k + 1), i2 = I.getX(k + 2), ax = P.getX(i0), ay = P.getY(i0), az = P.getZ(i0);
+    const bx = P.getX(i1) - ax, by = P.getY(i1) - ay, bz = P.getZ(i1) - az, cx = P.getX(i2) - ax, cy = P.getY(i2) - ay, cz = P.getZ(i2) - az;
+    const nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx;   // area-weighted face normal
+    for (const i of [i0, i1, i2]) { acc[i * 3] += nx; acc[i * 3 + 1] += ny; acc[i * 3 + 2] += nz; used[i] = 1; }
+  }
+  for (let i = 0; i < P.count; i++) if (used[i]) { const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2], l = Math.hypot(x, y, z); if (l > 1e-12) N.setXYZ(i, x / l, y / l, z / l); }
+  N.needsUpdate = true; g.setAttribute('normal', N);
 }
 
 /* =====================================================================================
@@ -7679,7 +7908,7 @@ function requestWaymo(dest, xl = false) {
 function boardWaymo(v) {
   const W = v.waymo; if (!pay(W.fare, 'the Waymo')) return; const ix = INTERACT.indexOf(W.inter); if (ix >= 0) INTERACT.splice(ix, 1);
   player.mode = 'car'; player.car = v; v.driver = 'waymo'; const m = player.h.mesh; v.body.add(m); m.position.set(-v.D.driverX, v.D.seatY - 0.08, v.D.seatZ); m.rotation.set(0, 0, 0); player.h.anim.mode = 'sit'; player.h.anim.sitH = 0; W.phase = 'ride'; clearWaypoint(); setGear(0, true); CAM.yaw = v.yaw;
-  const a = nearestNode(v.pos.x, v.pos.z), b = nearestNode(W.dest.door.x, W.dest.door.z); W.path = findPath(a, b).map(id => NODES[id]); W.i = 0;
+  const D0 = (W.dest.via && W.dest.via[0]) || W.dest.door, a = nearestNode(v.pos.x, v.pos.z), b = nearestNode(D0.x, D0.z); W.path = findPath(a, b).map(id => NODES[id]).concat(W.dest.via || []); W.i = 0;
   for (const n of LIFE.party) { n.h.mesh.visible = false; n.riding = true; }
   notify('Waymo', `Riding to ${W.dest.name}. Sit back — press SPACE to skip the ride.`, '#4da3ff'); LIFE.night.events.add(W.xl ? 'Waymo XL' : 'Waymo');
 }
@@ -7689,7 +7918,7 @@ function updateWaymo(dt) {
   if (W.phase === 'leave') { const dp = Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z); v.speed = dp < 7 || W.t < 1.5 ? 0 : Math.min(6.5, v.speed + 2.5 * dt); v.vel.set(0, 0); v.pos.x += Math.sin(v.yaw) * v.speed * dt; v.pos.z += Math.cos(v.yaw) * v.speed * dt; v.pos.y = groundY(v.pos.x, v.pos.z); v.root.position.copy(v.pos); if (W.t > 14 || dp > 70) despawnWaymo(); return; }
   if (INPUT.pressed('Space') && player.car === v) { arriveWaymo(true); return; }
   const tgt = W.i < W.path.length ? W.path[W.i] : W.dest.door, isLast = W.i >= W.path.length;
-  let tx = tgt.x, tz = tgt.z; if (!isLast) { const nxt = W.path[W.i + 1] || W.dest.door, ddx = nxt.x - tgt.x, ddz = nxt.z - tgt.z, l = Math.hypot(ddx, ddz) || 1; tx += -ddz / l * 3.5; tz += ddx / l * 3.5; }
+  let tx = tgt.x, tz = tgt.z; if (!isLast && !tgt.exact) { const nxt = W.path[W.i + 1] || W.dest.door, ddx = nxt.x - tgt.x, ddz = nxt.z - tgt.z, l = Math.hypot(ddx, ddz) || 1; tx += -ddz / l * 3.5; tz += ddx / l * 3.5; }
   const dx = tx - v.pos.x, dz = tz - v.pos.z, d = Math.hypot(dx, dz); if (d < (isLast ? 4 : 6)) { if (isLast) { arriveWaymo(false); return; } W.i++; }
   let vmax = isLast && d < 30 ? Math.max(3, d * 0.5) : 16; const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
   for (const o of VEHICLES) { if (o === v || !o.active || o.isBoat) continue; const ox = o.pos.x - v.pos.x, oz = o.pos.z - v.pos.z, f = ox * fx + oz * fz; if (f < 0 || f > 26) continue; if (Math.abs(ox * fz - oz * fx) < 2.4) vmax = Math.min(vmax, Math.max(0, (f - 7) * 0.8)); }
@@ -7762,7 +7991,7 @@ function lifeMissions(dt) {
 function spawnParty() { LIFE.party = []; for (let i = 0; i < 3; i++) { const n = spawnNPC(mpick(['clubgoer', 'dancer', 'model']), player.pos.x + rr(-2, 2), player.pos.z + rr(-2, 2), { type: 'follow' }); n.follow = i; LIFE.party.push(n); } }
 function extractionChoice() {
   dialog({ who: 'Marcus · Wingman', arche: 'wingman', text: 'They’re down for the after-party at your place! How we getting to Brandon?', choices: [`Order a Waymo XL (${fmtMoney(waymoQuote(HOME.door, true).fare)})`, `Drive the crew yourself${LIFE.buzz >= BUZZ_LIMIT ? ' (you’re over the limit!)' : ''}`] }).then(i => {
-    if (i === 0) { LIFE.wing.stage = 'ride'; requestWaymo({ name: 'Home (Brandon)', door: HOME.door }, true); }
+    if (i === 0) { LIFE.wing.stage = 'ride'; requestWaymo({ name: 'Home (Brandon)', door: HOME.door, via: HOME.via }, true); }
     else { LIFE.wing.stage = 'drive'; if (G.sonata.active) setWaypoint(G.sonata.pos.x, G.sonata.pos.z, 'Your Sonata'); notify('Convoy', 'Get to your car — the crew follows you. Then drive to Brandon.', '#4fd8e8'); } });
 }
 function afterParty() { const W = LIFE.wing; LIFE.wing = null; LIFE.night.events.add('After-party'); lifeMood(30); G.fame += 4; AUDIO.cheer(0.8); notify('AFTER-PARTY 🎉', 'The crew made it to Brandon. DJ TILEO mix on the home speakers — what a night. Mood +30', '#ffd166');
@@ -7866,7 +8095,7 @@ function lifePhone(screen, b, title) {
   if (screen === 'waymo') {
     const W = LIFE.waymo, xl = !!LIFE.xl, surge = (nightDow() === 5 || nightDow() === 6) && nightT() >= 21 && nightT() < 27;
     const ev = lifeEventNow() || EVENTS[nightDow()], evp = placeById(ev.where);
-    LIFE.wdests = [{ name: 'Home (Brandon)', door: HOME.door, icon: '🏠' }, ...(evp ? [evp] : []), ...WAYMO_DESTS.map(placeById).filter(p => p && p !== evp)];
+    LIFE.wdests = [{ name: 'Home (Brandon)', door: HOME.door, via: HOME.via, icon: '🏠' }, ...(evp ? [evp] : []), ...WAYMO_DESTS.map(placeById).filter(p => p && p !== evp)];
     b.innerHTML = title('Waymo') + (W ? row('cancel', '✖', '#c4161c', W.waymo.phase === 'ride' ? 'Ride in progress' : 'Your Waymo is waiting', `→ ${W.waymo.dest.name} · ${W.waymo.phase === 'ride' ? 'SPACE skips the ride' : 'walk up & press E · tap to cancel'}`) : '')
       + `<div style="font-size:12px;opacity:.8;margin:4px 0 8px">Autonomous ride-share — the safe way home. ${surge ? '<b style="color:#ffb347">Weekend surge ×1.8</b>' : 'Standard pricing'}</div>`
       + row('xl', xl ? '🚐' : '🚙', '#4da3ff', xl ? 'Waymo XL (up to 6)' : 'Waymo (up to 4)', 'Tap to switch vehicle size · XL ×1.6')
@@ -9232,7 +9461,7 @@ function updateLightPool() {
     if (!c.lightPos || !c.light) continue; const inside = inInterior(c, P.x, P.y + 0.5, P.z); const near = c.outdoor && LIGHTS.nightF > 0.2 && Math.hypot(P.x - c.lightPos[0].x, P.z - c.lightPos[0].z) < 50;
     if (!inside && !near) continue;
     const beat = AUDIO.beatPhase || 0, club = !!c.heads && c.id !== 'studio';
-    c.lightPos.forEach((p, i) => { const col = club && (c.id !== 'hq') ? (Math.floor(G.elapsed * (DJ.active ? 2.07 : 1)) + i) % 2 ? c.light[0] : c.light[1] : c.light[i % 2]; const k = DJ.active && DJ.club === c ? (DJ.strobe > 0 ? (Math.sin(G.elapsed * 50) > 0 ? 3 : 0) : 1 + (1 - beat) * 1.4) : 1; req.push({ p, col, i: (c.id === 'studio' ? 55 : 45) * k, d: 28, pri: 5 }); });
+    c.lightPos.forEach((p, i) => { const col = club && (c.id !== 'hq') ? (Math.floor(G.elapsed * (DJ.active ? 2.07 : 1)) + i) % 2 ? c.light[0] : c.light[1] : c.light[i % 2]; const k = DJ.active && DJ.club === c ? (DJ.strobe > 0 ? (Math.sin(G.elapsed * 50) > 0 ? 3 : 0) : 1 + (1 - beat) * 1.4) : 1; req.push({ p, col, i: (c.id === 'studio' ? 55 : 45) * k * (c.lightK || 1), d: 28, pri: 5 }); });
   }
   for (const v of VEHICLES) { if (!v.siren || !v.active) continue; const d = v.pos.distanceTo(P); if (d > 80) continue; const red = Math.sin(G.elapsed * 7) > 0; req.push({ v, col: red ? '#ff1a2a' : '#2a5bff', i: 90, d: 28, pri: 3 + (1 - d / 80) }); }
   if (LIGHTS.lampsOn > 0.05) {
@@ -9584,7 +9813,7 @@ function updateBubbles(dt) {
 const PHONE = { screen: 'home', stack: [] };
 const CONTACTS = [
   { name: 'Dre (Manager)', av: '🎧', col: '#ffd166', lines: ['TILEO! Showbar wants you headlining tonight.', 'Your crates are at The Hollander in St. Pete — grab ’em and get to Ybor before midnight.', 'Don’t be late, superstar.'], mission: 'vip' },
-  { name: 'Mia (Client)', av: '📸', col: '#ff9f43', lines: ['Hey Ja-Rell! Supercar brand shoot today at the Causeway overlook.', 'Golden hour only — we need that sunset glow.', 'Bring the Nikon!'], mission: 'golden' },
+  { name: 'Mia (Client)', av: '📸', col: '#ff9f43', lines: ['Hey Jay! Supercar brand shoot today at the Causeway overlook.', 'Golden hour only — we need that sunset glow.', 'Bring the Nikon!'], mission: 'golden' },
   { name: 'Unknown Number', av: '❓', col: '#ff4d6d', lines: ['Word is a rival crew just snitched on you to Tampa PD.', 'Meet me at the Bayfront marina if you think you can lose ’em…'], mission: 'pursuit' },
   { name: 'Mom', av: '💖', col: '#ff7ab8', lines: ['Hey baby! Just checking on you. You eating?', 'I saw your billboard on the Howard Frankland — so proud of you!', 'Call me after your set. Love you!'] },
   { name: 'Hood Stardom Crew', av: '⭐', col: '#c4161c', lines: ['Yo TILEO! New merch drop is moving crazy.', 'The whole 813 is talking about your last set!'] },
@@ -9870,7 +10099,7 @@ function startGame() {
   G.time = CFG.startHour; updateEnvMap(true);
   teleportPlayer(SPOTS.spawn.x, SPOTS.spawn.z, SPOTS.spawn.yaw); CAM.yaw = SPOTS.spawn.yaw; CAM.pitch = -0.1; CAM.snap = true;
   lockPointer();
-  setTimeout(() => bigMessage('BAY CITY', 'Tampa Bay · starring Ja-Rell “Jay” McArthur — DJ TILEO', '#ff9fd0'), 400);
+  setTimeout(() => bigMessage('BAY CITY', 'Tampa Bay · starring Jay aka DJ TILEO', '#ff9fd0'), 400);
   setTimeout(() => notify(`${DOW_NAMES[lifeDow()]} · ${EVENTS[lifeDow()].icon} ${EVENTS[lifeDow()].name}`, `You’re home in Brandon. Get ready: shower & groom (Freshness), pick a fit in the closet (dress code!), eat before you drink.`, '#ffd166'), 4500);
   setTimeout(() => notify('Dre (Manager)', 'Paid set at Club TILEO, 11:30 PM tonight 🎧 Press B for Business mode to see your bookings & hustles.', '#ffd166'), 10000);
   setTimeout(() => notify('Getting there', IS_TOUCH ? 'Drive the Sonata (Ybor parking is brutal on Fridays) or pre-game and order a Waymo from your phone. Never drive buzzed.' : 'Drive the Sonata out front (Ybor parking is brutal on Fridays) — or pre-game and order a Waymo (Tab → Waymo). Never drive buzzed.', '#4fd8e8'), 16000);
